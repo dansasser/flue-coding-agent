@@ -1,0 +1,7 @@
+{
+  "name": "no-checks-repo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A fixture repository with NO checks configured — exercises the honest blocked-report path.",
+  "type": "module"
+}

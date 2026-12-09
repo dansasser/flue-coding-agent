@@ -5,6 +5,8 @@ import type { CheckResult, CheckSpec, LastCheck } from '../shared/types.ts';
 
 /** Per-check wall-clock deadline. */
 const CHECK_TIMEOUT_MS = 120_000;
+/** Signature recorded when a repository has no checks configured. */
+export const NO_CHECKS_SIGNATURE = 'no-checks-configured';
 /** Failures are returned verbosely (this many chars); success stays terse. */
 const FAIL_CAP = 6_000;
 const PASS_CAP = 500;
@@ -87,6 +89,23 @@ export function createRunChecksTool(setters: RunChecksSetters) {
 			const sandbox = harness.sandbox;
 			const specs = await loadChecks(sandbox);
 			if (specs === null) {
+				// Record the no-checks outcome so the goal loop can recognize
+				// it (completion can never be evidenced here; the loop should
+				// route to an honest blocked report, not burn budget).
+				const lastCheck: LastCheck = {
+					signature: NO_CHECKS_SIGNATURE,
+					passed: false,
+					ranAt: new Date().toISOString(),
+					results: [
+						{
+							name: 'configuration',
+							exitCode: -1,
+							output:
+								'No checks are configured for this repository.',
+						},
+					],
+				};
+				setters.setLastCheck(lastCheck);
 				return {
 					output: {
 						passed: false,

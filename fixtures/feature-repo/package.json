@@ -1,0 +1,10 @@
+{
+  "name": "feature-repo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A multi-step fixture repository: two features to implement, tests already waiting.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

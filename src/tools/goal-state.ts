@@ -1,6 +1,7 @@
 import { defineTool } from '@flue/runtime';
 import * as v from 'valibot';
-import type { GoalState, LastCheck } from '../shared/types.ts';
+import { allNodesVerified } from '../shared/types.ts';
+import type { GoalState, LastCheck, TaskGraph } from '../shared/types.ts';
 
 /** Mirrors Flue's persistent-state setter shape (not re-exported by @flue/runtime). */
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void;
@@ -14,6 +15,7 @@ export const NEVER_RAN: LastCheck = { signature: '', passed: false, ranAt: '', r
 export interface MarkTaskCompleteSetters {
 	setGoal: StateSetter<GoalState>;
 	setLastCheck: StateSetter<LastCheck>;
+	setTaskGraph: StateSetter<TaskGraph>;
 }
 
 export interface ReportBlockedSetters {
@@ -44,7 +46,7 @@ export function createMarkTaskCompleteTool(setters: MarkTaskCompleteSetters) {
 	return defineTool({
 		name: 'mark_task_complete',
 		description:
-			'Record that the goal is met and the task is complete. Requires the most recent run_checks to have passed — the call is refused otherwise. Provide evidence: which files you changed, why the change satisfies the goal, and the check results. Call this only after the checks are green on the current state of the workspace.',
+			"Record that the goal is met and the task is complete. Requires the most recent run_checks to have passed AND every task-graph node to be verified — the call is refused otherwise. Provide evidence: which files you changed, why the change satisfies the goal, and the check results. Call this only after the checks are green on the current state of the workspace.",
 		input: v.object({
 			evidence: v.pipe(
 				v.string(),
@@ -55,9 +57,25 @@ export function createMarkTaskCompleteTool(setters: MarkTaskCompleteSetters) {
 		async run({ data }) {
 			const lastCheck = readLatest<LastCheck>(setters.setLastCheck);
 			const goal = readLatest<GoalState>(setters.setGoal);
+			const graph = readLatest<TaskGraph>(setters.setTaskGraph);
 			if (goal.phase === 'stuck') {
 				throw new Error(
 					'This task was already escalated as blocked. Do not declare completion; wait for the operator.',
+				);
+			}
+			if (graph.nodes.length === 0) {
+				throw new Error(
+					"Refused: no task graph exists yet. Call update_plan first — even a trivial task gets one node — and verify it before declaring completion.",
+				);
+			}
+			if (!allNodesVerified(graph)) {
+				const unverified = graph.nodes
+					.filter((n) => n.status !== 'verified')
+					.map((n) => `${n.id} (${n.status})`)
+					.join(', ');
+				throw new Error(
+					`Refused: task-graph nodes are not all verified: ${unverified}. ` +
+						'Finish and verify them (with evidence) before declaring completion.',
 				);
 			}
 			if (!lastCheck.passed) {

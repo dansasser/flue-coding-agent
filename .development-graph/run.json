@@ -4,19 +4,19 @@
   "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
   "graph_id": "flue-coding-agent",
   "graph_version": 3,
-  "last_event_hash": "708774410e5bb45d8dc335eda6262156bbd732e2b49e91e877c30049631fbc17",
-  "last_event_sequence": 34,
+  "last_event_hash": "a225c8bc486ec8a05f25b4dfae87715b5d9bfc852c09756da3860c2e56fdd4e4",
+  "last_event_sequence": 40,
   "nodes": {
     "approve-specification": {
       "approval": null,
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 3,
+      "generation": 4,
       "last_result": {
         "approver": "Dan Sasser",
         "decision": "approved",
-        "evidence_digest": "e1be8473f6ce800f66155f9ef9a3268468f0c276c2684218c85f960a5d425cd1"
+        "evidence_digest": "a28cae4a25b423ac7c38288013fdb8f614abcaa840b4968abb29be5256892a45"
       },
       "lease": null,
       "state": "verified"
@@ -178,17 +178,17 @@
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 3,
+      "generation": 4,
       "last_result": null,
       "lease": null,
       "state": "blocked"
     },
     "implement": {
       "approval": {
-        "approved_at": "2026-12-09T13:33:14.137644Z",
+        "approved_at": "2026-12-09T23:00:53.253012Z",
         "approver": "Dan Sasser",
         "decision": "approved",
-        "evidence_digest": "e1be8473f6ce800f66155f9ef9a3268468f0c276c2684218c85f960a5d425cd1",
+        "evidence_digest": "a28cae4a25b423ac7c38288013fdb8f614abcaa840b4968abb29be5256892a45",
         "gate_node_id": "approve-specification",
         "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
         "node_id": "implement",
@@ -197,7 +197,7 @@
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 3,
+      "generation": 4,
       "last_result": null,
       "lease": null,
       "state": "ready"
@@ -389,7 +389,7 @@
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 3,
+      "generation": 4,
       "last_result": null,
       "lease": null,
       "state": "blocked"
@@ -399,34 +399,35 @@
       "attempts": 1,
       "completed_idempotency_keys": [
         "spec-chain:verify-specification-set",
-        "spec-amend:verify"
+        "spec-amend:verify",
+        "spec-m2:verify"
       ],
       "evidence": [
         {
           "actor": "opencode-agent",
           "artifacts": [
-            ".development-graph/evidence/verify-specification-set-amended.json"
+            ".development-graph/evidence/verify-specification-set-m2.json"
           ],
-          "recorded_at": "2026-12-09T13:33:11+00:00",
-          "summary": "Composite verification PASS over the amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+          "recorded_at": "2026-12-09T23:00:50+00:00",
+          "summary": "Composite verification PASS over the Milestone-2-amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
         }
       ],
-      "generation": 3,
+      "generation": 4,
       "last_result": {
         "actor": "opencode-agent",
         "artifacts": [
-          ".development-graph/evidence/verify-specification-set-amended.json"
+          ".development-graph/evidence/verify-specification-set-m2.json"
         ],
-        "recorded_at": "2026-12-09T13:33:11+00:00",
-        "summary": "Composite verification PASS over the amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+        "recorded_at": "2026-12-09T23:00:50+00:00",
+        "summary": "Composite verification PASS over the Milestone-2-amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
       },
       "lease": null,
       "state": "verified"
     }
   },
   "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697",
-  "run_version": 34,
+  "run_version": 40,
   "schema_version": 1,
   "status": "active",
-  "updated_at": "2026-12-09T13:33:52.760440Z"
+  "updated_at": "2026-12-09T23:00:53.684080Z"
 }

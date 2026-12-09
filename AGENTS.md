@@ -12,26 +12,23 @@ checks) → correct → recheck again **until done with evidence**, bounded so i
 never loop eternally. Staged: individual tasks first, full repo jobs as the end
 state. Public repo: https://github.com/dansasser/flue-coding-agent
 
-## Current state (2026-12-09, post Milestone 1)
+## Current state (2026-12-09, post Milestone 2)
 
-- **Milestone 1 walking skeleton: WORKING (CLI + HTTP).** First live run fixed
-  the practice-repo bug end-to-end: investigated, fixed, rechecked via
-  `run_checks` (red → green), declared completion with evidence, terminated
-  (12 tool calls, sqlite-persisted). HTTP verified: POST → submission → loop →
-  `completed` settlement. Spec approved (human gate recorded); owner
-  amendments recorded same day.
-- **Next**: the staging plan (Q5), more dogfood (incl. the stuck/escalation
-  paths and a live `web_search` test), then delivery (complete `implement` →
-  `verify-delivery` → `finish`). Lifecycle run
-  `b6c4f027-3f9c-4874-9f10-1201ae409697`: 13 nodes verified, `implement` ready.
+- **Milestone 2 built + acceptance-tested**: task graph (`update_plan` tool,
+  pure validation in `src/tools/plan-validation.ts`, 11 unit tests),
+  graph-aware completion gate, per-node attempt caps, `initialData` briefing,
+  no-checks honest-exit path. All runs CLI + HTTP verified; A1–A11 evidence in
+  `doc/acceptance-evidence.md`. Spec amendment approved by Dan (governed
+  cycle recorded; run_version ~40+).
+- **Lifecycle**: `implement` node complete; `verify-delivery` next — needs
+  Dan's review of the residual gaps + the A4/A5 deferral decisions.
+- `.env` (gitignored): Connect key + coordinator URL + workspace var.
+  `data/flue.db` holds sessions + the record log (graph history).
+- npm scripts policy: esbuild approved; core-js-pure + protobufjs denied.
 - Graph tooling runs via **WSL** (needs Linux + Python 3.12; Ubuntu 24.04 has
   3.12.3). Skill root:
   `C:\Users\sasse\.config\opencode\skills\graph-development` →
   `/mnt/c/Users/sasse/.config/opencode/skills/graph-development` in WSL.
-- `.env` exists locally (gitignored): Connect key + coordinator URL +
-  `CODE_AGENT_WORKSPACE=workspaces/smoke-1`. `data/flue.db` holds sessions.
-- npm scripts policy resolved: **esbuild approved** (needed for builds);
-  core-js-pure + protobufjs denied (unneeded).
 
 ## Locked decisions (records in `doc/decisions/`)
 
@@ -90,14 +87,14 @@ state. Public repo: https://github.com/dansasser/flue-coding-agent
 
 ## Next steps (in order)
 
-1. **HTTP mount verification**: `npm run dev` (vite + flue plugin), POST a task
-   to `/agents/coding/<id>`, confirm the same loop works over HTTP.
-2. **Staging plan** task-level → repo-level (Q5 in `doc/open-questions.md`):
-   propose concrete stage gates to Dan.
-3. **More dogfood**: a second fixture or a real small repo; exercise the stuck
-   path (unwinnable task → `report_blocked`; budget exhaustion → escalation).
-4. **Delivery**: complete `implement` → `verify-delivery` (A1–A7 evidence) →
-   `finish`; secret scan before every push.
+1. **Delivery review with Dan**: residual gaps (A7 budget path + A9 reopen not
+   live-tested; web_search not live-tested; A4/A5 deferrals) — then complete
+   `verify-delivery` → `finish` in the lifecycle graph.
+2. **Stage 3 — repo-level jobs**: real small repos, repo-conventions skill,
+   check auto-discovery, git discipline (proposed: agent commits on a working
+   branch, operator merges — confirm at stage entry).
+3. **Live web_search test** (coordinator round-trip) at some point before
+   stage 3 ends.
 
 ## Pointers
 

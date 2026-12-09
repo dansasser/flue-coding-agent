@@ -33,3 +33,61 @@ export interface CheckSpec {
 	name: string;
 	command: string;
 }
+
+// ---------------------------------------------------------------------------
+// Task graph (amendment 2, R10): a per-instance JSON DAG in persistent state.
+// Flue's durable record log is the built-in ledger — every revision is
+// atomically recorded with the write that made it.
+// ---------------------------------------------------------------------------
+
+/** Stored statuses. `ready` is derived (pending with all deps verified). */
+export type NodeStatus = 'pending' | 'running' | 'verified' | 'blocked' | 'failed';
+
+export interface TaskNode {
+	id: string;
+	title: string;
+	status: NodeStatus;
+	dependsOn: string[];
+	attempts: number;
+	evidence: string | null;
+	reopenReason: string | null;
+}
+
+export interface TaskGraph {
+	revision: number;
+	goal: string;
+	nodes: TaskNode[];
+}
+
+/** First-write graph: no plan yet. */
+export const EMPTY_GRAPH: TaskGraph = { revision: 0, goal: '', nodes: [] };
+
+/** The shape `update_plan` accepts from the model (no attempts — the loop owns those). */
+export interface ProposedNode {
+	id: string;
+	title: string;
+	status: NodeStatus;
+	dependsOn?: string[];
+	evidence?: string | null;
+	reopenReason?: string | null;
+}
+
+export interface ProposedGraph {
+	revision: number;
+	goal: string;
+	nodes: ProposedNode[];
+}
+
+/** Pending nodes whose dependencies are all verified. */
+export function deriveReady(graph: TaskGraph): string[] {
+	const verified = new Set(
+		graph.nodes.filter((n) => n.status === 'verified').map((n) => n.id),
+	);
+	return graph.nodes
+		.filter((n) => n.status === 'pending' && n.dependsOn.every((d) => verified.has(d)))
+		.map((n) => n.id);
+}
+
+export function allNodesVerified(graph: TaskGraph): boolean {
+	return graph.nodes.length > 0 && graph.nodes.every((n) => n.status === 'verified');
+}

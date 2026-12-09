@@ -5,11 +5,16 @@ agent framework from the creators of Astro.
 
 ## Status
 
-**Milestone 2 spec amendment drafted (2026-12-09), pending owner approval:**
-task graph (per-instance JSON DAG in persistent state, record log as ledger),
-`update_plan` tool, graph-aware completion gate, session continuation, and
-structured briefing (`initialData`) for future orchestration. Four-stage
-staging plan proposed (walking skeleton ✓ → task graph → repo-level → fleet).
+**Milestone 2 — task graph: built and acceptance-tested (2026-12-09).** The
+agent plans goals as an evidence-gated task DAG (`update_plan`), works ready
+nodes, and completes only with every node verified + green checks. Session
+continuation, process-kill recovery, honest blocked reports, and structured
+briefings (for future orchestration) all verified. Evidence:
+`doc/acceptance-evidence.md` (A1–A11). Spec amendment approved by Dan
+Sasser 2026-12-09 (governed cycle recorded in the lifecycle graph).
+
+Four-stage plan: walking skeleton ✓ → task graph ✓ → repo-level jobs (next) →
+fleet/orchestration (out of scope, owner design).
 
 **Milestone 1 — walking skeleton: working (2026-12-09).** The agent ran a real
 task end-to-end against the practice fixture: investigated, fixed the bug,
