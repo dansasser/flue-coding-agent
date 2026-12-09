@@ -4,183 +4,428 @@
   "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
   "graph_id": "flue-coding-agent",
   "graph_version": 3,
-  "last_event_hash": "64fb02dfc078b026981c6b30ac415821ed4ae40fa8a037dd0dffaf8aea96d83d",
-  "last_event_sequence": 2,
+  "last_event_hash": "8cad40cc9d9f9e800cd517396cb1f2a1dc8c4d46a084b2cef4195be1d719e1ee",
+  "last_event_sequence": 28,
   "nodes": {
     "approve-specification": {
       "approval": null,
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 1,
+      "generation": 2,
       "last_result": {
-        "invalidated_by_mutation": "resolve-decisions-verifier-consumption"
+        "approver": "Dan Sasser",
+        "decision": "approved",
+        "evidence_digest": "02fb7777dc1025cf3d6f098bf4a19f150649c1d37f4b944831b9652c1c9838fa"
       },
       "lease": null,
-      "state": "invalidated"
+      "state": "verified"
     },
     "capture-project-context": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:capture-project-context"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/research/2026-12-09-flue-framework.md",
+            "doc/research/2026-12-09-coding-agent-best-practices.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Project context captured: Flue framework research, coding-agent harness best-practices research, environment survey (Node 26, WSL Ubuntu 24.04, Flue 2.3.1 installed)."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/research/2026-12-09-flue-framework.md",
+          "doc/research/2026-12-09-coding-agent-best-practices.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Project context captured: Flue framework research, coding-agent harness best-practices research, environment survey (Node 26, WSL Ubuntu 24.04, Flue 2.3.1 installed)."
+      },
       "lease": null,
-      "state": "ready"
+      "state": "verified"
     },
     "define-acceptance-contract": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:define-acceptance-contract"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/acceptance-spec.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Acceptance scenarios A1-A7 including bounded goal-loop termination (A7)."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/acceptance-spec.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Acceptance scenarios A1-A7 including bounded goal-loop termination (A7)."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "define-architecture-and-interfaces": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:define-architecture-and-interfaces"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/architecture-spec.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Architecture: Flue Node target, Connect qwen4-35b-a3b-512k custom provider, local() sandbox, goal-loop state machine, sqlite sessions, CLI+HTTP."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/architecture-spec.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Architecture: Flue Node target, Connect qwen4-35b-a3b-512k custom provider, local() sandbox, goal-loop state machine, sqlite sessions, CLI+HTTP."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "define-constraints-and-risks": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:define-constraints-and-risks"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/constraints-and-risks.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Constraints and risks recorded: Flue runtime limits, local() isolation boundary, prompt-cache discipline, harness-quality debt, company privacy rules."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/constraints-and-risks.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Constraints and risks recorded: Flue runtime limits, local() isolation boundary, prompt-cache discipline, harness-quality debt, company privacy rules."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "define-product-and-scope": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:define-product-and-scope"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/product-spec.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Product spec: goal-completion coding agent with bounded self-recheck loops, staged task-level to full-repo; D1-D5 resolved by owner."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/product-spec.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Product spec: goal-completion coding agent with bounded self-recheck loops, staged task-level to full-repo; D1-D5 resolved by owner."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "finish": {
       "approval": null,
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 1,
-      "last_result": {
-        "invalidated_by_mutation": "resolve-decisions-verifier-consumption"
-      },
+      "generation": 2,
+      "last_result": null,
       "lease": null,
-      "state": "invalidated"
+      "state": "blocked"
     },
     "implement": {
-      "approval": null,
+      "approval": {
+        "approved_at": "2026-12-09T13:01:45.634669Z",
+        "approver": "Dan Sasser",
+        "decision": "approved",
+        "evidence_digest": "02fb7777dc1025cf3d6f098bf4a19f150649c1d37f4b944831b9652c1c9838fa",
+        "gate_node_id": "approve-specification",
+        "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
+        "node_id": "implement",
+        "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697"
+      },
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 1,
-      "last_result": {
-        "invalidated_by_mutation": "resolve-decisions-verifier-consumption"
-      },
+      "generation": 2,
+      "last_result": null,
       "lease": null,
-      "state": "invalidated"
+      "state": "ready"
     },
     "inventory-open-decisions": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:inventory-open-decisions"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/open-questions.md",
+            "decisions.json"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Open-questions inventory: D1-D5 cataloged then resolved by owner 2026-12-09; spikes S1-S3 and non-blocking questions recorded."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/open-questions.md",
+          "decisions.json"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Open-questions inventory: D1-D5 cataloged then resolved by owner 2026-12-09; spikes S1-S3 and non-blocking questions recorded."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "resolve-d1-product-scope": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:resolve-d1-product-scope"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/decisions/d1-product-scope.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: Goal-completion agent with bounded loops; staged task->repo."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/decisions/d1-product-scope.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: Goal-completion agent with bounded loops; staged task->repo."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "resolve-d2-model-provider": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:resolve-d2-model-provider"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/decisions/d2-model-provider.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: Gorombo Connect qwen4-35b-a3b-512k; streaming+tools verified."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/decisions/d2-model-provider.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: Gorombo Connect qwen4-35b-a3b-512k; streaming+tools verified."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "resolve-d3-runtime-target": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:resolve-d3-runtime-target"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/decisions/d3-runtime-target.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: Node.js target."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/decisions/d3-runtime-target.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: Node.js target."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "resolve-d4-sandbox-strategy": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:resolve-d4-sandbox-strategy"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/decisions/d4-sandbox-strategy.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: local() sandbox, trusted host only."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/decisions/d4-sandbox-strategy.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: local() sandbox, trusted host only."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "resolve-d5-user-interface": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:resolve-d5-user-interface"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/decisions/d5-user-interface.md"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "recorded_by": "opencode-agent (on Dan's behalf)",
+          "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: CLI + HTTP, sqlite session management."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/decisions/d5-user-interface.md"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "recorded_by": "opencode-agent (on Dan's behalf)",
+        "summary": "Resolved by Dan Sasser via chat 2026-12-09. Choice: CLI + HTTP, sqlite session management."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "verify-delivery": {
       "approval": null,
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 1,
-      "last_result": {
-        "invalidated_by_mutation": "resolve-decisions-verifier-consumption"
-      },
+      "generation": 2,
+      "last_result": null,
       "lease": null,
-      "state": "invalidated"
+      "state": "blocked"
     },
     "verify-specification-set": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
-      "generation": 1,
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "spec-chain:verify-specification-set"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            ".development-graph/evidence/verify-specification-set.json"
+          ],
+          "recorded_at": "2026-12-09T13:01:35+00:00",
+          "summary": "Composite specification verification PASS: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+        }
+      ],
+      "generation": 2,
       "last_result": {
-        "invalidated_by_mutation": "resolve-decisions-verifier-consumption"
+        "actor": "opencode-agent",
+        "artifacts": [
+          ".development-graph/evidence/verify-specification-set.json"
+        ],
+        "recorded_at": "2026-12-09T13:01:35+00:00",
+        "summary": "Composite specification verification PASS: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
       },
       "lease": null,
-      "state": "invalidated"
+      "state": "verified"
     }
   },
   "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697",
-  "run_version": 2,
+  "run_version": 28,
   "schema_version": 1,
   "status": "active",
-  "updated_at": "2026-12-09T12:29:11.815635Z"
+  "updated_at": "2026-12-09T13:01:45.637951Z"
 }
