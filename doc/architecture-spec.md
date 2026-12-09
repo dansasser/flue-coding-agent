@@ -1,28 +1,30 @@
 # Architecture Spec — Flue Coding Agent
 
-Status: **first-pass draft** (2026-12-09). Material decisions D1–D5 resolved
-(2026-12-09, `doc/decisions/`). Remaining ⚠ items are implementation spikes, not
-open product decisions.
+Status: **approved 2026-12-09; amended twice 2026-12-09** (amendment 2 adds the
+task graph, session continuation, and dispatch-target readiness). Material
+decisions D1–D5 resolved (2026-12-09, `doc/decisions/`). Remaining ⚠ items are
+implementation spikes, not open product decisions.
 
 ## System boundary
 
 ```
-Operator (CLI / HTTP + token auth)
+Operator / future orchestrator (CLI / HTTP + token auth)
         │
         ▼
 ┌─────────────────────────────────────────────┐
 │ Flue runtime (Node target)                  │
 │  ┌───────────────────────────────────────┐  │
 │  │ CodingAgent ('use agent')             │  │
-│  │  useModel('gorombo/qwen4-35b-a3b-512k')│ │  D2 custom provider
+│  │  useModel('gorombo/qwen4-35b...')     │  │  D2 custom provider
 │  │  useSandbox(local({cwd: workspace}))  │  │  D4
-│  │  useTool(run_checks, approval gates)  │  │
-│  │  useSkill(repo-conventions, ...)      │  │
-│  │  useSubagent(explorer)                │  │
-│  │  usePersistentState(phase, iteration) │  │  goal-loop state
+│  │  useTool(run_checks, update_plan,     │  │
+│  │    mark_task_complete, report_blocked,│  │
+│  │    web_search)                        │  │
+│  │  useSkill(task-completion, ...)       │  │
+│  │  usePersistentState(goal, taskGraph)  │  │  goal loop + DAG
 │  └───────────────────────────────────────┘  │
 │  submissions queue · durability · recovery  │
-│  db: sqlite (D5 session management)         │
+│  db: sqlite (D5; record log = graph ledger) │
 └─────────────────────────────────────────────┘
         │
         ▼
@@ -45,22 +47,50 @@ Target repository workspace (scoped cwd, trusted host)
    no isolation by design; deployment must be a trusted host/container/dedicated
    droplet. Workspace discovery injects the repo's AGENTS.md + listing at init.
    Model shell env stays allowlisted; credentials only via narrow tools.
-4. **Goal loop** (D1 core — the heart of this agent):
-   - Persistent state: `phase` (planning/executing/verifying/done/stuck),
-     `iteration`, `completion_evidence`, `streak_without_progress`.
-   - `useAgentFinish` would-stop gate: before the agent may stop, check
-     completion evidence (checks passed, diff sane); if the goal isn't evidenced
-     done and budget remains, append a signal sending the model back to work.
-   - **Bounded by construction**: `iteration` cap per session (e.g. N recheck
-     cycles); a no-progress streak detector (same failing checks, no diff change)
-     triggers `phase=stuck` → settle with a clear report to the operator instead of
-     looping. Mirrors the graph skill's bounded-repair pattern (max traversals +
-     human escalation).
+4. **Goal loop** (D1 core — the heart of this agent), graph-aware per amendment 2:
+   - Persistent state: `goal` (phase working/done/stuck, iteration,
+     no-progress streak, evidence/reason) and `taskGraph` (the DAG below).
+   - `useAgentFinish` would-stop gate: before the agent may stop, inspect the
+     task graph and check state. Completion requires **all nodes verified AND
+     the latest `run_checks` green AND `mark_task_complete` accepted**. If the
+     goal isn't evidenced done and budget remains, append a signal sending the
+     model back to work — naming the next ready node.
+   - **Bounded by construction**: `iteration` cap per session; a no-progress
+     streak detector (identical check results) and per-node attempt caps
+     trigger `phase=stuck` → settle with a clear report instead of looping.
+     Mirrors the graph skill's bounded-repair pattern (max traversals + human
+     escalation). Framework backstop: 32 continuation cycles per response.
    - Tool-call offloading + compaction for long sessions (Flue built-in; tune
      `keepRecentTokens` for code work).
-5. **Tools** (`src/tools/`):
+5. **Task graph** (amendment 2 — R10):
+   - Shape: one JSON DAG in persistent state (`taskGraph`):
+     `{ revision, goal, nodes: [{ id, title, status, dependsOn, attempts,
+     evidence }] }`. Statuses: `pending → ready → running → verified`, plus
+     `blocked` / `failed`. `ready` is derived (all dependencies verified), not
+     stored.
+   - **Ledger for free**: every graph write goes through Flue persistent state,
+     so each revision is atomically recorded in the durable record log (sqlite)
+     — crash-safe, restart-safe, inspectable, with full revision history. No
+     separate transaction/checksum machinery: the record log *is* the ledger.
+   - **Per-instance**: the graph belongs to one conversation. Cross-agent
+     shared state and orchestration are out of scope (owner: higher level,
+     later).
+   - **Reopen semantics**: moving a `verified` node back to `pending` (with a
+     reason) resets all transitive dependents to `pending` — a later discovery
+     can't leave stale "done" work upstream.
+   - Trivial tasks degenerate to a single-node graph (near-zero overhead).
+6. **Tools** (`src/tools/`):
    - `run_checks` — repo's test/lint/typecheck commands; bounded output; failures
-     returned verbosely, success silent.
+     returned verbosely, success silent. Records the result (signature) in
+     durable state for the loop and no-progress detector.
+   - `update_plan` (amendment 2) — full-replacement graph update with
+     revision compare-and-swap (stale updates rejected). Validates: acyclic,
+     known dependencies, legal status transitions, evidence required for
+     `verified`, reopen-resets-dependents. One tool, one write path: the model
+     revises the whole plan per call.
+   - `mark_task_complete` — completion gate: refuses unless all nodes verified
+     and the latest checks are green; records evidence.
+   - `report_blocked` — honest exit: records the reason, settles the loop.
    - `web_search` — public-fact lookup via the owner's DuckDuckGo web-search tool
      (Gorombo Local Agent coordinator; see the 2026-12-02 web-search handoff).
      Coordinator's tested bounds: up to 3 searches and 4 model calls per turn, up
@@ -68,21 +98,35 @@ Target repository workspace (scoped cwd, trusted host)
      contents out of public queries; cite only sources the tool actually returned
      (the coordinator's first deployment rolled back over a fabricated link);
      LAN endpoint details stay out of this public repo (env config at build
-     time). ⚠ Spike: direct search endpoint vs coordinator chat wrapper —
-     decide during the build spike.
+     time). Resolved during Milestone 1: no direct search endpoint is exposed —
+     the coordinator chat wrapper is the shape.
    - Approval-gated tools for destructive actions (Flue's documented pattern:
      record args + `terminate: true`; decision arrives as a dispatched signal
-     through an authenticated route; `execute` idempotent).
-6. **Skills** (`src/skills/`) — agentskills.io format: repo-conventions procedure,
-   task-completion checklist. Progressive disclosure keeps the base prompt small.
-7. **Subagents** — `explorer` delegate for codebase research (fresh context, shares
-   sandbox, final summary only). Depth cap 4.
-8. **Interfaces** (D5, resolved):
-   - CLI: `flue run src/agents/coding-agent.ts --id <session> --message "..."`.
+     through an authenticated route; `execute` idempotent). Deferred to
+     stage 3 (no destructive actions in scope yet).
+7. **Skills** (`src/skills/`) — agentskills.io format: task-completion
+   checklist (live), repo-conventions procedure (stage 3). Progressive
+   disclosure keeps the base prompt small.
+8. **Subagents** — deferred. The `explorer` delegate is not needed at task
+   level; orchestration lives above this agent (owner 2026-12-09). If a future
+   stage needs in-agent delegation, note the Flue constraint: inline
+   `useSubagent` delegates cannot use persistent state, sandbox, or event
+   hooks — a graph-driven agent must be dispatched as a full agent, which is
+   the planned shape regardless.
+9. **Interfaces** (D5, resolved; amendment 2 adds the briefing):
+   - CLI: `flue run src/agents/coding-agent.ts --id <session> --message "..."`
+     (continuation: same `--id` again; `--data '<json>'` for the briefing on
+     creation).
    - HTTP: `createAgentRouter` mount behind operator token auth; `POST /:id`
      admits submissions (202), `GET /:id` streams events.
-9. **Persistence** (D5): sqlite adapter — conversation transcripts, persistent
-   state, and submission outcomes all durable; sessions keyed by conversation id.
+   - **Structured briefing** (R12): optional `initialData`
+     `{ goal?, workspace?, maxIterations? }` read with `useInitialData()`;
+     falls back to the prose message and the `CODE_AGENT_WORKSPACE` env var.
+     Makes the agent a clean dispatch target for a future orchestrator.
+10. **Persistence** (D5): sqlite adapter — conversation transcripts, persistent
+    state (goal loop + task graph), and submission outcomes all durable;
+    sessions keyed by conversation id. Continuation (R11) rides the same
+    conversation: state and graph resume from the record log.
 
 ## Data ownership
 
@@ -102,7 +146,12 @@ Target repository workspace (scoped cwd, trusted host)
 - System prompt frozen at init; roster changes narrated as signals; compaction
   rebaselines.
 - Security gates run at `useAgentFinish`: "changed code, ran no checks?" /
-  "destructive command without approval?" send the model back to work.
+  "unverified nodes remain?" / "destructive command without approval?" send the
+  model back to work.
+- Completion gate (amendment 2): `mark_task_complete` requires all task-graph
+  nodes `verified` (each with evidence) and the latest `run_checks` green.
+- Task-graph updates are compare-and-swap on `revision`; concurrent/stale
+  updates are rejected, never silently merged.
 
 ## Compatibility
 

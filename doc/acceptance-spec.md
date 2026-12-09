@@ -1,6 +1,7 @@
 # Acceptance Spec — Flue Coding Agent
 
-Status: **first-pass draft** (2026-12-09). Scenarios are proposed; acceptance is not
+Status: **approved 2026-12-09; amended 2026-12-09** (A5 deferred; A8–A11 added
+with the task-graph amendment). Scenarios are proposed; acceptance is not
 granted until the spec is approved (human gate) and evidence exists per scenario.
 
 ## A1 — Bounded task execution
@@ -36,12 +37,11 @@ the action runs only after an approved decision signal — denied actions never 
 **Evidence:** pending-approval record; approval/denial signal; executed-or-absent
 effect.
 
-## A5 — Context hygiene
+## A5 — Context hygiene (DEFERRED)
 
-**Given** a task requiring codebase exploration, **when** the agent delegates to the
-`explorer` subagent, **then** only the final summary enters the parent conversation
-(no intermediate tool calls).
-**Evidence:** parent transcript contains the task result, not child internals.
+Deferred with the subagent feature (amendment 2): no in-agent delegation at
+task level; orchestration lives above this agent. Re-scoped if a future stage
+introduces an `explorer` delegate.
 
 ## A6 — Inspectability
 
@@ -60,6 +60,45 @@ time, without an eternal loop.
 **Evidence:** transcript showing iteration accounting (phase/iteration state
 writes), the completion-evidence artifact or the stuck report, and a terminal
 settlement record.
+
+## A8 — Task graph lifecycle (amendment 2)
+
+**Given** a multi-step task in a scratch repo (e.g. "add two features and keep
+the suite green"), **when** the agent plans it with `update_plan` and works it,
+**then**: nodes are worked only when ready (dependencies verified); each node
+reaches `verified` with evidence; `mark_task_complete` is accepted only when
+all nodes are verified and the latest checks are green; the graph's revision
+history is readable from the durable record log.
+**Evidence:** transcript showing `update_plan` calls + node progressions; graph
+snapshots from the record log; completion declaration referencing node evidence.
+
+## A9 — Reopen invalidation (amendment 2)
+
+**Given** a task with a verified node that a later step contradicts, **when**
+the agent reopens that node (back to `pending`, with a reason), **then** its
+transitive dependents reset to `pending` and the loop re-verifies them before
+completion can be declared.
+**Evidence:** graph snapshots before/after the reopen; dependent nodes re-verified
+with fresh evidence.
+
+## A10 — Session continuation (amendment 2)
+
+**Given** a session that received one or more submissions, **when** a new
+message arrives on the same conversation id (CLI `--id` or HTTP `POST /:id`),
+**then** the task graph, iteration budget, and evidence resume from the durable
+store and the agent continues coherently (no re-planning from scratch, no
+budget reset).
+**Evidence:** second submission's transcript showing continued graph state;
+state writes in the record log referencing the first submission's graph.
+
+## A11 — Structured briefing (amendment 2)
+
+**Given** a dispatch with `initialData` `{ goal, workspace }` (CLI `--data` or
+HTTP creation data), **when** the agent starts, **then** it works the briefed
+goal in the briefed workspace; with no briefing it falls back to the prose
+message and the `CODE_AGENT_WORKSPACE` env var.
+**Evidence:** two runs (briefed + fallback) showing correct goal/workspace
+adoption.
 
 ## Out of scope for acceptance (v0.1)
 

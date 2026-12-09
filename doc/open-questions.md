@@ -15,15 +15,16 @@ non-blocking question.
 | D4 | `local()` sandbox scoped to workspace cwd (trusted host only) | `doc/decisions/d4-sandbox-strategy.md` |
 | D5 | CLI + HTTP with sqlite session management | `doc/decisions/d5-user-interface.md` |
 
-## Implementation spikes (not decisions — verify during build)
+## Implementation spikes — status after Milestone 1 (2026-12-09)
 
-- S1: Flue custom-provider metadata for the Connect route: contextWindow (512K),
-  reasoning flags, and the `-test` alias the endpoint echoes. Confirm compaction
-  thresholds behave with the real window.
-- S2: Iteration-budget sizing for the goal loop (N recheck cycles) + no-progress
-  detector thresholds — tune against dogfood tasks (relates to Q3).
-- S3: `npm approve-scripts` for esbuild postinstall on this host before Vite builds
-  work (npm script-approval policy blocked it at install time).
+- S1: **RESOLVED** — provider registered with `contextWindow: 512000`,
+  `maxTokens: 16384`, `reasoning: false`; the `-test` alias the endpoint echoes
+  caused no validation issues (CLI + HTTP both work). Compaction threshold
+  behavior with the real window: still to observe in long sessions.
+- S2: **IN PROGRESS** — defaults set (`CODE_AGENT_MAX_ITERATIONS=12`,
+  `CODE_AGENT_MAX_SEARCHES=3`); tune against dogfood tasks (relates to Q3).
+- S3: **RESOLVED** — esbuild postinstall approved (needed for builds);
+  core-js-pure + protobufjs denied (unneeded).
 
 ## Assumptions (not yet confirmed)
 
@@ -38,16 +39,22 @@ non-blocking question.
   directed "leave out keys" — public-repo hygiene added to architecture spec.
 - Q2: ~~Git identity~~ **RESOLVED 2026-12-09**: Daniel T Sasser II
   <contact@gorombo.com> (from the owner's GitHub account); history rewritten.
-- Q3: **PROPOSED**: milestone 1 dogfoods on a purpose-built fixture repo (safe,
-  reproducible); graduate to real repos (e.g. dansasser/plans) once the loop is
-  proven. "Dogfooding" = using our own agent on real tasks. Feeds S2.
+- Q3: **PARTIALLY RESOLVED**: milestone 1 dogfooded on the purpose-built
+  fixture repo (`fixtures/practice-repo`); graduation to real repos is stage 3
+  of the staging plan. Feeds S2.
 - Q4: Should the agent be reachable from Ollie/Codex crew workflows later?
-  (Flue channels — GitHub first — would be the surface; deferred per D5.)
-- Q5: Staging plan task→repo: propose concrete stage gates when drafting the
-  implementation plan (D1 says staging design is ours to propose).
-- Q6: Web-search integration shape (owner amendment 2026-12-09): direct DDG
-  search endpoint vs coordinator chat wrapper — build spike decides; bounds and
-  citation rules already recorded in the architecture spec.
+  (Flue channels — GitHub first — would be the surface; deferred per D5. Note:
+  the owner separately envisions an orchestrating agent above this one —
+  dispatch-target readiness R12 covers that shape.)
+- Q5: ~~Staging plan~~ **RESOLVED (proposed)** 2026-12-09: four stage gates in
+  `doc/product-spec.md` (walking skeleton ✓ → task graph → repo-level jobs →
+  fleet/orchestration out of scope).
+- Q6: ~~Web-search integration shape~~ **RESOLVED** 2026-12-09: no direct DDG
+  endpoint is exposed by the coordinator — the chat-wrapper shape is what's
+  built (bounds + citation rules in the architecture spec).
+- Q7: **NEW (owner 2026-12-09)**: orchestration + cross-agent shared state are
+  out of scope for this agent — owner design, later. The agent only needs to be
+  a clean dispatch target (R12) and keep its task graph per-instance.
 
 ## Risks carried from research
 

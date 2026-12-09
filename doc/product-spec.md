@@ -1,7 +1,8 @@
 # Product Spec — Flue Coding Agent
 
-Status: **first-pass draft** (2026-12-09), material decisions D1–D5 **resolved**
-(2026-12-09, records in `doc/decisions/`). Not yet stakeholder-approved as a spec.
+Status: **approved 2026-12-09; amended twice 2026-12-09** (amendment 1: web
+search + public-repo hygiene; amendment 2: task graph + session continuation).
+Material decisions D1–D5 resolved (2026-12-09, records in `doc/decisions/`).
 Facts are classified as `supplied` (Dan / project owner), `observed` (verified
 against sources), `inferred` (recommendation), or `unresolved` (decision needed).
 
@@ -64,6 +65,29 @@ A coding agent with **real-good loops** that handles tasks end to end:
 | R7 | Destructive actions (push, delete, deploy) require operator approval | proposed |
 | R8 | Session transcript + evidence inspectable after the fact (sqlite) | proposed (D5) |
 | R9 | Web search tool for public facts (owner's DuckDuckGo tool via the Gorombo Local Agent coordinator) | added by owner 2026-12-09 |
+| R10 | **Task graph**: the agent decomposes a goal into a task DAG (nodes with status, dependencies, evidence, attempt counts); it works only ready nodes; a node is done only with evidence; completion requires all nodes verified | amendment 2, owner 2026-12-09 |
+| R11 | **Session continuation**: a session (conversation id) can be continued across submissions; task graph, budgets, and evidence persist and resume coherently | amendment 2, owner 2026-12-09 |
+| R12 | **Dispatch-target readiness**: the agent accepts a structured briefing (`initialData`: goal, workspace) so a higher-level orchestrator can dispatch it as a full agent; prose messages remain the fallback | amendment 2, owner 2026-12-09 |
+
+## Staging plan (proposed — resolves Q5)
+
+Stage gates, each with its acceptance evidence:
+
+1. **Stage 1 — walking skeleton** (DONE 2026-12-09): flat goal loop, single
+   task, CLI + HTTP. Gate passed: practice-repo task completed end-to-end with
+   green checks and an evidenced completion declaration.
+2. **Stage 2 — task graph** (this amendment): task-level jobs as 1–5 node DAGs,
+   evidence-gated nodes, session continuation, structured briefing. Gate: A1,
+   A2, A7–A11 pass.
+3. **Stage 3 — repo-level jobs**: real small repos; repo-conventions skill;
+   check auto-discovery; larger budgets; git audit discipline (proposed: the
+   agent commits on a working branch and leaves the merge to the operator —
+   to be confirmed at stage entry). Gate: stage-2 scenarios plus one real-repo
+   multi-node job with full evidence.
+4. **Stage 4 — fleet** (OUT OF SCOPE, later): multi-agent orchestration and
+   shared state. Owner design, deliberately not built here (owner 2026-12-09:
+   "focus on building this coding agent ... we'll decide later how they all
+   orchestrate together").
 
 ## Owner amendments (2026-12-09, post-approval)
 
@@ -72,6 +96,20 @@ A coding agent with **real-good loops** that handles tasks end to end:
 - **Public repo**: this repository will be public — no keys or secrets in the repo
   or its history; credentials via environment only. (`supplied`)
 - **README**: keep a maintained README. (`supplied`)
+
+### Amendment 2 (2026-12-09, same day)
+
+- **Task graph**: "make sure the coding agent understands to use graph" — the
+  agent adopts graph discipline internally (nodes, dependencies, evidence
+  gates, bounded repair), as a lightweight per-instance JSON DAG in Flue
+  persistent state; Flue's durable record log is the built-in ledger.
+  (`supplied` + design discussed in chat)
+- **Sessions**: one conversation per task, but sessions may need to be
+  continued; continuation must preserve state. (`supplied`)
+- **Orchestration is out of scope here**: this agent will later sit under an
+  orchestrating agent; shared state across agents is the owner's design and
+  not built here. The agent only needs to be a clean dispatch target (R12).
+  (`supplied`)
 
 ## Evidence
 
