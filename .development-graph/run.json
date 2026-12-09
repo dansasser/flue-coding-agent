@@ -4,19 +4,19 @@
   "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
   "graph_id": "flue-coding-agent",
   "graph_version": 3,
-  "last_event_hash": "8cad40cc9d9f9e800cd517396cb1f2a1dc8c4d46a084b2cef4195be1d719e1ee",
-  "last_event_sequence": 28,
+  "last_event_hash": "708774410e5bb45d8dc335eda6262156bbd732e2b49e91e877c30049631fbc17",
+  "last_event_sequence": 34,
   "nodes": {
     "approve-specification": {
       "approval": null,
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 2,
+      "generation": 3,
       "last_result": {
         "approver": "Dan Sasser",
         "decision": "approved",
-        "evidence_digest": "02fb7777dc1025cf3d6f098bf4a19f150649c1d37f4b944831b9652c1c9838fa"
+        "evidence_digest": "e1be8473f6ce800f66155f9ef9a3268468f0c276c2684218c85f960a5d425cd1"
       },
       "lease": null,
       "state": "verified"
@@ -178,17 +178,17 @@
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 2,
+      "generation": 3,
       "last_result": null,
       "lease": null,
       "state": "blocked"
     },
     "implement": {
       "approval": {
-        "approved_at": "2026-12-09T13:01:45.634669Z",
+        "approved_at": "2026-12-09T13:33:14.137644Z",
         "approver": "Dan Sasser",
         "decision": "approved",
-        "evidence_digest": "02fb7777dc1025cf3d6f098bf4a19f150649c1d37f4b944831b9652c1c9838fa",
+        "evidence_digest": "e1be8473f6ce800f66155f9ef9a3268468f0c276c2684218c85f960a5d425cd1",
         "gate_node_id": "approve-specification",
         "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
         "node_id": "implement",
@@ -197,7 +197,7 @@
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 2,
+      "generation": 3,
       "last_result": null,
       "lease": null,
       "state": "ready"
@@ -389,7 +389,7 @@
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 2,
+      "generation": 3,
       "last_result": null,
       "lease": null,
       "state": "blocked"
@@ -398,34 +398,35 @@
       "approval": null,
       "attempts": 1,
       "completed_idempotency_keys": [
-        "spec-chain:verify-specification-set"
+        "spec-chain:verify-specification-set",
+        "spec-amend:verify"
       ],
       "evidence": [
         {
           "actor": "opencode-agent",
           "artifacts": [
-            ".development-graph/evidence/verify-specification-set.json"
+            ".development-graph/evidence/verify-specification-set-amended.json"
           ],
-          "recorded_at": "2026-12-09T13:01:35+00:00",
-          "summary": "Composite specification verification PASS: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+          "recorded_at": "2026-12-09T13:33:11+00:00",
+          "summary": "Composite verification PASS over the amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
         }
       ],
-      "generation": 2,
+      "generation": 3,
       "last_result": {
         "actor": "opencode-agent",
         "artifacts": [
-          ".development-graph/evidence/verify-specification-set.json"
+          ".development-graph/evidence/verify-specification-set-amended.json"
         ],
-        "recorded_at": "2026-12-09T13:01:35+00:00",
-        "summary": "Composite specification verification PASS: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+        "recorded_at": "2026-12-09T13:33:11+00:00",
+        "summary": "Composite verification PASS over the amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
       },
       "lease": null,
       "state": "verified"
     }
   },
   "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697",
-  "run_version": 28,
+  "run_version": 34,
   "schema_version": 1,
   "status": "active",
-  "updated_at": "2026-12-09T13:01:45.637951Z"
+  "updated_at": "2026-12-09T13:33:52.760440Z"
 }
