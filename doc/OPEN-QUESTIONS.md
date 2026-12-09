@@ -1,48 +1,46 @@
-# Open Questions — flue-coding-agent
+# Open Questions — Flue Coding Agent
 
-Decisions needed before build starts. Recommendations marked (R).
+Status: first-pass inventory (2026-12-09). Material choices are cataloged as
+decisions D1–D5 (records in `doc/decisions/`, lineage in `specification-manifest.json`
+after sync). Everything else here is an assumption, risk, or non-blocking question.
 
-## Product scope
+## Material decisions (open — block affected nodes)
 
-1. **What is the coding agent FOR?** Internal Gorombo tooling (e.g. maintaining
-   customer droplets / Ollie config), a product, or an experiment?
-   (R: start as an internal tool — dogfood it on our own repos.)
-2. **v0.1 scope**: single-repo task executor ("fix this issue, open a PR") vs
-   interactive session agent (chat-driven, multi-turn)?
-   (R: interactive session agent first — Flue's conversation model fits; task
-   execution is a mode on top.)
+| ID | Question | Status |
+|---|---|---|
+| D1 | What is the coding agent for, and what is the v0.1 scope? (internal tooling vs product; session agent vs task executor) | open |
+| D2 | Primary model/provider and credential ownership? (Anthropic API vs gateway vs local via custom provider) | open |
+| D3 | Runtime target: Node.js (local/droplet) vs Cloudflare? | open |
+| D4 | Sandbox strategy for v0.1: `local()` scoped cwd (host/container/droplet) vs remote adapter? | open |
+| D5 | User interface for v0.1: CLI only, CLI+HTTP, or channel? | open |
 
-## Model & inference
+## Assumptions (not yet confirmed)
 
-3. **Primary model/provider?** Anthropic API (docs' examples assume it), or route
-   through a gateway / local models via Flue custom providers (Ollama example works)?
-   (R: Anthropic first for quality; design the model choice behind a persistent-state
-   escalation pattern so it's swappable.)
-4. **Whose API key / billing?** (R: Dan's Anthropic key for dev; decide product
-   billing later — not a v0.1 concern.)
+- A1: v0.1 is an internal tool dogfooded on Dan's own repos, not a Gorombo product.
+- A2: Node target + sqlite fits v0.1; postgres later if it becomes a service.
+- A3: Operator auth for HTTP is "good enough" (token) in v0.1 — no full authn stack.
+- A4: Model spend is Dan's Anthropic key during development.
 
-## Runtime & hosting
+## Non-blocking questions
 
-5. **Target**: Node.js locally/on a DO droplet, or Cloudflare?
-   (R: Node target — matches `local()` sandbox, sqlite durability, and DO droplet
-   deployment we already use.)
-6. **Sandbox**: `local()` on a trusted host (no isolation) vs container vs remote
-   (E2B/Daytona)?
-   (R: v0.1 = `local()` with `cwd` scoped to a workspace dir, run inside a container
-   or dedicated droplet if it touches anything real. Remote adapter later if needed.)
-7. **Database**: sqlite (local file) vs postgres?
-   (R: sqlite for v0.1; postgres adapter exists (`@flue/postgres`) when it becomes a
-   service.)
+- Q1: Repo hosting — push to GitHub (dansasser)? Private (recommended) or public?
+- Q2: Git identity for commits in this repo is currently a placeholder
+  (`dansasser@users.noreply.github.com`) — set the real one.
+- Q3: Which scratch/target repos should v0.1 dogfood on first?
+- Q4: Does Dan want the agent reachable from Ollie/Codex crew workflows later
+  (affects D5)?
 
-## Interface
+## Risks carried from research
 
-8. **How do users talk to it?** CLI (`flue run`), HTTP, Slack/Teams/GitHub channel,
-   web chat?
-   (R: CLI + HTTP first; GitHub channel is the natural later step for a coding agent.)
+- Harness-quality debt is the core risk (Ada's tradeoff): primitives ≠ tuned coding
+  loop. Mitigation = investment priority in
+  `doc/research/2026-12-09-coding-agent-best-practices.md`.
+- `local()` sandbox is not an isolation boundary — deployment context must match.
 
-## Repo & process
+## Research knowledge map (what tracks what)
 
-9. **Repo name/location**: created locally at `C:\Users\sasse\flue-coding-agent`.
-   Push to GitHub (dansasser)? Private or public?
-10. **Graph Development**: lifecycle graph scaffolded in-repo for research→spec→build
-    tracking (Windows runtime via WSL). Confirm this is the intended use.
+- Flue mechanics → `doc/research/2026-12-09-flue-framework.md`
+- Harness best practices → `doc/research/2026-12-09-coding-agent-best-practices.md`
+- Lifecycle truth → `development-graph.json` (canonical) / `development-graph.md`
+  (generated view)
+- Decision lineage → `specification-manifest.json`

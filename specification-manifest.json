@@ -1,0 +1,143 @@
+{
+  "approval": {
+    "artifact": "artifact:specification-approval",
+    "node": "approve-specification",
+    "targets": [
+      "implement"
+    ]
+  },
+  "context_version": "local:research-2026-12-09",
+  "decisions": [
+    {
+      "affected_nodes": [
+        "implement"
+      ],
+      "artifact": "decision:d1-product-scope",
+      "decision_node": "resolve-d1-product-scope",
+      "id": "d1-product-scope",
+      "source_path": "doc/decisions/d1-product-scope.md",
+      "status": "open"
+    },
+    {
+      "affected_nodes": [
+        "implement"
+      ],
+      "artifact": "decision:d2-model-provider",
+      "decision_node": "resolve-d2-model-provider",
+      "id": "d2-model-provider",
+      "source_path": "doc/decisions/d2-model-provider.md",
+      "status": "open"
+    },
+    {
+      "affected_nodes": [
+        "implement"
+      ],
+      "artifact": "decision:d3-runtime-target",
+      "decision_node": "resolve-d3-runtime-target",
+      "id": "d3-runtime-target",
+      "source_path": "doc/decisions/d3-runtime-target.md",
+      "status": "open"
+    },
+    {
+      "affected_nodes": [
+        "implement"
+      ],
+      "artifact": "decision:d4-sandbox-strategy",
+      "decision_node": "resolve-d4-sandbox-strategy",
+      "id": "d4-sandbox-strategy",
+      "source_path": "doc/decisions/d4-sandbox-strategy.md",
+      "status": "open"
+    },
+    {
+      "affected_nodes": [
+        "implement"
+      ],
+      "artifact": "decision:d5-user-interface",
+      "decision_node": "resolve-d5-user-interface",
+      "id": "d5-user-interface",
+      "source_path": "doc/decisions/d5-user-interface.md",
+      "status": "open"
+    }
+  ],
+  "documents": [
+    {
+      "artifact": "doc/product-spec.md",
+      "consumer_nodes": [
+        "define-architecture-and-interfaces",
+        "define-acceptance-contract",
+        "verify-specification-set",
+        "implement"
+      ],
+      "id": "product-and-scope",
+      "kind": "product",
+      "path": "doc/product-spec.md",
+      "producer_node": "define-product-and-scope",
+      "required": true
+    },
+    {
+      "artifact": "doc/constraints-and-risks.md",
+      "consumer_nodes": [
+        "define-architecture-and-interfaces",
+        "define-acceptance-contract",
+        "verify-specification-set",
+        "implement"
+      ],
+      "id": "constraints-and-risks",
+      "kind": "constraints",
+      "path": "doc/constraints-and-risks.md",
+      "producer_node": "define-constraints-and-risks",
+      "required": true
+    },
+    {
+      "artifact": "doc/architecture-spec.md",
+      "consumer_nodes": [
+        "inventory-open-decisions",
+        "verify-specification-set",
+        "implement"
+      ],
+      "id": "architecture-and-interfaces",
+      "kind": "architecture",
+      "path": "doc/architecture-spec.md",
+      "producer_node": "define-architecture-and-interfaces",
+      "required": true
+    },
+    {
+      "artifact": "doc/acceptance-spec.md",
+      "consumer_nodes": [
+        "inventory-open-decisions",
+        "verify-specification-set",
+        "implement"
+      ],
+      "id": "acceptance-contract",
+      "kind": "acceptance",
+      "path": "doc/acceptance-spec.md",
+      "producer_node": "define-acceptance-contract",
+      "required": true
+    },
+    {
+      "artifact": "doc/open-questions.md",
+      "consumer_nodes": [
+        "verify-specification-set",
+        "implement",
+        "resolve-d1-product-scope",
+        "resolve-d2-model-provider",
+        "resolve-d3-runtime-target",
+        "resolve-d4-sandbox-strategy",
+        "resolve-d5-user-interface"
+      ],
+      "id": "open-decisions",
+      "kind": "open-questions",
+      "path": "doc/open-questions.md",
+      "producer_node": "inventory-open-decisions",
+      "required": true
+    }
+  ],
+  "graph_id": "flue-coding-agent",
+  "graph_version": 2,
+  "implementation_nodes": [
+    "implement"
+  ],
+  "schema_version": 1,
+  "specification_root": "doc",
+  "verification_node": "verify-specification-set"
+}

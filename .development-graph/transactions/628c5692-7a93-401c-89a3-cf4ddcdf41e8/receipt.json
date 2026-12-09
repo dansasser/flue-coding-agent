@@ -1,0 +1,23 @@
+{
+  "actor": "opencode-agent",
+  "applied": true,
+  "authority": "local:dan-requested-graph-tracking",
+  "base_digest": "a837f83ad754be9159928604e933a8e022ac1ea9840e27fee508a48790b36d20",
+  "candidate_digest": "d3c348fffa10b5856bda6484be36e0029f1663b27136960785e940afa1635772",
+  "changed": [
+    "development-graph.json",
+    "development-graph.md",
+    "doc/decisions/d1-product-scope.md",
+    "doc/decisions/d2-model-provider.md",
+    "doc/decisions/d3-runtime-target.md",
+    "doc/decisions/d4-sandbox-strategy.md",
+    "doc/decisions/d5-user-interface.md",
+    "specification-manifest.json"
+  ],
+  "error": null,
+  "operation": "update",
+  "plan_digest": "a1be9509d1ff156a4868742c631ab97b768f2f9f6f567cb72ea05e5932ada975",
+  "schema_version": 1,
+  "state": "committed",
+  "transaction_id": "628c5692-7a93-401c-89a3-cf4ddcdf41e8"
+}

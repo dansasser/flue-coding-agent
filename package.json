@@ -1,0 +1,20 @@
+{
+  "name": "flue-coding-agent",
+  "version": "1.0.0",
+  "description": "A coding agent built on the **Flue framework** (withastro/flue) — the open TypeScript agent framework from the creators of Astro.",
+  "main": "index.js",
+  "directories": {
+    "doc": "doc"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@flue/cli": "^2.3.1",
+    "@flue/runtime": "^2.3.1"
+  }
+}

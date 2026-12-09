@@ -1,0 +1,83 @@
+{
+  "actor": "opencode-agent",
+  "artifacts": [
+    {
+      "candidate_sha256": "5ee3015d01f3eb879a5159159b4240b88c368fcb6550a436fda05a8a0f2316a9",
+      "mode": 384,
+      "path": "development-graph.json",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "4dc2a83a46feeffcf52b0ef8f2571fc041c8ddff7b46bdb5734d1412b58dc34e",
+      "mode": 420,
+      "path": "development-graph.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "c163d1c4e5e5c17dd0aa6dec7a826e71a984dec0f0e6a2e12d5d8b0d09a5a6c8",
+      "mode": 420,
+      "path": "doc/acceptance-spec.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "ddcfdae71fa107684b95b0b23bf2fe0b2abded943555c701de4402a0a3551202",
+      "mode": 420,
+      "path": "doc/architecture-spec.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "7f23a9e93e7a14c2e25476de86f80220578f45b699f12674b46ed0d822d93355",
+      "mode": 420,
+      "path": "doc/constraints-and-risks.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "27ed920c594311dd27309d8becfa83f4c250b1eb787716e4697838ee2fa8751c",
+      "mode": 420,
+      "path": "doc/open-questions.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "6f3acd38d9cb5b7350de42f833b28cac9a03b5605c41b98313575b46787a0ef5",
+      "mode": 420,
+      "path": "doc/product-spec.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "3ca37ab5d13245940dc59025edab97e0b7edc66cc527da2448586b08f2cdb4d3",
+      "mode": 384,
+      "path": "specification-manifest.json",
+      "prior_exists": false,
+      "prior_sha256": null
+    }
+  ],
+  "authority": "local:dan-requested-graph-tracking",
+  "base_digest": "df10c1c3405aaede71727eb5d8faa036e4bb834ccc2517d0e35b34f07714db36",
+  "candidate_digest": "2575b74eaadb8e2b3831c20d9cbff6f4322f326f95d313bed195a26bba4d19a2",
+  "error": null,
+  "managed_inventory": {
+    "candidate_sha256": "1b9d4f0d4c89c3c57491ac39fabcc448bf50e61b0e1787c71f4bd357c91b1287",
+    "prior_exists": false,
+    "prior_mode": null,
+    "prior_sha256": null
+  },
+  "metadata": {
+    "edges": 25,
+    "entrypoint": "new_graph",
+    "graph_id": "flue-coding-agent",
+    "nodes": 11,
+    "template": "specification-to-delivery"
+  },
+  "operation": "bootstrap",
+  "plan_digest": "e95dde6e27fb6ec95cf88335b8363bd3ef8a80ce0705cab570fded27e022a8ab",
+  "schema_version": 1,
+  "state": "committed",
+  "transaction_id": "2cd9a86a-95e7-4778-addd-0dc13f156014"
+}

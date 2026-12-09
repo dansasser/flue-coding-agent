@@ -1,0 +1,80 @@
+{
+  "actor": "opencode-agent",
+  "artifacts": [
+    {
+      "candidate_sha256": "c4f21f69f267330bd85aa64184add317b1a7b83f3c82220992ed30cb7dd001f5",
+      "mode": 384,
+      "path": "development-graph.json",
+      "prior_exists": true,
+      "prior_sha256": "5ee3015d01f3eb879a5159159b4240b88c368fcb6550a436fda05a8a0f2316a9"
+    },
+    {
+      "candidate_sha256": "1f4a959ca0cfd755a91ccdd71b9e9b1693716a0a338068c4a2fec9c568d0253e",
+      "mode": 420,
+      "path": "development-graph.md",
+      "prior_exists": true,
+      "prior_sha256": "4dc2a83a46feeffcf52b0ef8f2571fc041c8ddff7b46bdb5734d1412b58dc34e"
+    },
+    {
+      "candidate_sha256": "16e3a1232248e3b98676fc68c3be6234426dbacde6c809f008fe6c467227ee8f",
+      "mode": 420,
+      "path": "doc/decisions/d1-product-scope.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "ccd2e06e2d755ff935c6e9fe0ee8c8c3ca0c7442221bc5f79d8836bb818f407d",
+      "mode": 420,
+      "path": "doc/decisions/d2-model-provider.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "1d46a2a361cab40b48601a5dc86e601d705614dd670542117592cb03611575c1",
+      "mode": 420,
+      "path": "doc/decisions/d3-runtime-target.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "2c17d18ba27de49403864d1fb904b851c456d65c9e58cce06b7df18eb554e8c1",
+      "mode": 420,
+      "path": "doc/decisions/d4-sandbox-strategy.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "0ff871cadc4edd5c84125e0e1639c74dbe62699b04d54d52e7256744f034d46f",
+      "mode": 420,
+      "path": "doc/decisions/d5-user-interface.md",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "5a73f70bd6d30046c8af5edd74de5512668da6e005fd9e796984e224a15f6892",
+      "mode": 384,
+      "path": "specification-manifest.json",
+      "prior_exists": true,
+      "prior_sha256": "3ca37ab5d13245940dc59025edab97e0b7edc66cc527da2448586b08f2cdb4d3"
+    }
+  ],
+  "authority": "local:dan-requested-graph-tracking",
+  "base_digest": "a837f83ad754be9159928604e933a8e022ac1ea9840e27fee508a48790b36d20",
+  "candidate_digest": "d3c348fffa10b5856bda6484be36e0029f1663b27136960785e940afa1635772",
+  "error": null,
+  "managed_inventory": {
+    "candidate_sha256": "e8e963a6c76196ca389ac4a400158c13d5f39b7912aa123677e3c7eea06978d5",
+    "prior_exists": true,
+    "prior_mode": 511,
+    "prior_sha256": "1b9d4f0d4c89c3c57491ac39fabcc448bf50e61b0e1787c71f4bd357c91b1287"
+  },
+  "metadata": {
+    "entrypoint": "specctl sync",
+    "profile": "standard"
+  },
+  "operation": "update",
+  "plan_digest": "a1be9509d1ff156a4868742c631ab97b768f2f9f6f567cb72ea05e5932ada975",
+  "schema_version": 1,
+  "state": "committed",
+  "transaction_id": "628c5692-7a93-401c-89a3-cf4ddcdf41e8"
+}
