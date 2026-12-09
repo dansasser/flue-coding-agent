@@ -1,4 +1,4 @@
-<!-- development-graph-sha256: ac25a00ba89600dc9a57fb587fb60f93a4175883ec537a661c4787bb395519eb -->
+<!-- development-graph-sha256: 3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700 -->
 <!-- Generated from canonical JSON. Do not edit by hand. -->
 # Flue Coding Agent
 
@@ -9,7 +9,7 @@ Coordinate and verify flue coding agent for the flue-coding-agent project.
 | Field | Value |
 |---|---|
 | Graph ID | `flue-coding-agent` |
-| Graph version | `2` |
+| Graph version | `3` |
 | Schema version | `1` |
 | Status | `draft` |
 | Project | flue-coding-agent |
@@ -18,7 +18,7 @@ Coordinate and verify flue coding agent for the flue-coding-agent project.
 | Templates | specification-to-delivery |
 | Entry nodes | capture-project-context |
 | Terminal nodes | finish |
-| Canonical checksum | `ac25a00ba89600dc9a57fb587fb60f93a4175883ec537a661c4787bb395519eb` |
+| Canonical checksum | `3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700` |
 
 ## Flow
 
@@ -75,6 +75,11 @@ flowchart TD
     n_resolve_d4_sandbox_strategy -- "consumes" --> n_implement
     n_inventory_open_decisions -- "consumes" --> n_resolve_d5_user_interface
     n_resolve_d5_user_interface -- "consumes" --> n_implement
+    n_resolve_d1_product_scope -- "consumes" --> n_verify_specification_set
+    n_resolve_d2_model_provider -- "consumes" --> n_verify_specification_set
+    n_resolve_d3_runtime_target -- "consumes" --> n_verify_specification_set
+    n_resolve_d4_sandbox_strategy -- "consumes" --> n_verify_specification_set
+    n_resolve_d5_user_interface -- "consumes" --> n_verify_specification_set
 ```
 
 ## Nodes
@@ -137,6 +142,11 @@ flowchart TD
 | `resolve-d4-sandbox-strategy-to-implement` | `resolve-d4-sandbox-strategy` | `consumes` | `implement` | Upstream acceptance evidence is current and verified. | decision:d4-sandbox-strategy | — |
 | `inventory-open-decisions-to-resolve-d5-user-interface` | `inventory-open-decisions` | `consumes` | `resolve-d5-user-interface` | Upstream acceptance evidence is current and verified. | doc/open-questions.md | — |
 | `resolve-d5-user-interface-to-implement` | `resolve-d5-user-interface` | `consumes` | `implement` | Upstream acceptance evidence is current and verified. | decision:d5-user-interface | — |
+| `resolve-d1-product-scope-to-verify-specification-set` | `resolve-d1-product-scope` | `consumes` | `verify-specification-set` | Upstream acceptance evidence is current and verified. | decision:d1-product-scope | — |
+| `resolve-d2-model-provider-to-verify-specification-set` | `resolve-d2-model-provider` | `consumes` | `verify-specification-set` | Upstream acceptance evidence is current and verified. | decision:d2-model-provider | — |
+| `resolve-d3-runtime-target-to-verify-specification-set` | `resolve-d3-runtime-target` | `consumes` | `verify-specification-set` | Upstream acceptance evidence is current and verified. | decision:d3-runtime-target | — |
+| `resolve-d4-sandbox-strategy-to-verify-specification-set` | `resolve-d4-sandbox-strategy` | `consumes` | `verify-specification-set` | Upstream acceptance evidence is current and verified. | decision:d4-sandbox-strategy | — |
+| `resolve-d5-user-interface-to-verify-specification-set` | `resolve-d5-user-interface` | `consumes` | `verify-specification-set` | Upstream acceptance evidence is current and verified. | decision:d5-user-interface | — |
 
 ## Node contracts
 
@@ -228,7 +238,7 @@ flowchart TD
 
 - Goal: Produce accepted, reviewable evidence for verify specification set.
 - Executor instructions: Perform verify specification set within declared permissions and record acceptance evidence.
-- Inputs: doc/product-spec.md, doc/constraints-and-risks.md, doc/architecture-spec.md, doc/acceptance-spec.md, doc/open-questions.md
+- Inputs: doc/product-spec.md, doc/constraints-and-risks.md, doc/architecture-spec.md, doc/acceptance-spec.md, doc/open-questions.md, decision:d1-product-scope, decision:d2-model-provider, decision:d3-runtime-target, decision:d4-sandbox-strategy, decision:d5-user-interface
 - Resources: —
 - Permissions: read [project]; write [—]; external [—]; destructive `false`
 - Execution: max `2` attempt(s), `30` minute(s); Every acceptance criterion has durable evidence.

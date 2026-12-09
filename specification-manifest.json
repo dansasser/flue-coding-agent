@@ -16,7 +16,7 @@
       "decision_node": "resolve-d1-product-scope",
       "id": "d1-product-scope",
       "source_path": "doc/decisions/d1-product-scope.md",
-      "status": "open"
+      "status": "resolved"
     },
     {
       "affected_nodes": [
@@ -26,7 +26,7 @@
       "decision_node": "resolve-d2-model-provider",
       "id": "d2-model-provider",
       "source_path": "doc/decisions/d2-model-provider.md",
-      "status": "open"
+      "status": "resolved"
     },
     {
       "affected_nodes": [
@@ -36,7 +36,7 @@
       "decision_node": "resolve-d3-runtime-target",
       "id": "d3-runtime-target",
       "source_path": "doc/decisions/d3-runtime-target.md",
-      "status": "open"
+      "status": "resolved"
     },
     {
       "affected_nodes": [
@@ -46,7 +46,7 @@
       "decision_node": "resolve-d4-sandbox-strategy",
       "id": "d4-sandbox-strategy",
       "source_path": "doc/decisions/d4-sandbox-strategy.md",
-      "status": "open"
+      "status": "resolved"
     },
     {
       "affected_nodes": [
@@ -56,7 +56,7 @@
       "decision_node": "resolve-d5-user-interface",
       "id": "d5-user-interface",
       "source_path": "doc/decisions/d5-user-interface.md",
-      "status": "open"
+      "status": "resolved"
     }
   ],
   "documents": [
@@ -133,7 +133,7 @@
     }
   ],
   "graph_id": "flue-coding-agent",
-  "graph_version": 2,
+  "graph_version": 3,
   "implementation_nodes": [
     "implement"
   ],

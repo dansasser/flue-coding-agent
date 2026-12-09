@@ -1,0 +1,57 @@
+{
+  "artifacts": [
+    {
+      "path": "development-graph.json",
+      "sha256": "c4f21f69f267330bd85aa64184add317b1a7b83f3c82220992ed30cb7dd001f5"
+    },
+    {
+      "path": "development-graph.md",
+      "sha256": "1f4a959ca0cfd755a91ccdd71b9e9b1693716a0a338068c4a2fec9c568d0253e"
+    },
+    {
+      "path": "doc/acceptance-spec.md",
+      "sha256": "c163d1c4e5e5c17dd0aa6dec7a826e71a984dec0f0e6a2e12d5d8b0d09a5a6c8"
+    },
+    {
+      "path": "doc/architecture-spec.md",
+      "sha256": "ddcfdae71fa107684b95b0b23bf2fe0b2abded943555c701de4402a0a3551202"
+    },
+    {
+      "path": "doc/constraints-and-risks.md",
+      "sha256": "7f23a9e93e7a14c2e25476de86f80220578f45b699f12674b46ed0d822d93355"
+    },
+    {
+      "path": "doc/decisions/d1-product-scope.md",
+      "sha256": "16e3a1232248e3b98676fc68c3be6234426dbacde6c809f008fe6c467227ee8f"
+    },
+    {
+      "path": "doc/decisions/d2-model-provider.md",
+      "sha256": "ccd2e06e2d755ff935c6e9fe0ee8c8c3ca0c7442221bc5f79d8836bb818f407d"
+    },
+    {
+      "path": "doc/decisions/d3-runtime-target.md",
+      "sha256": "1d46a2a361cab40b48601a5dc86e601d705614dd670542117592cb03611575c1"
+    },
+    {
+      "path": "doc/decisions/d4-sandbox-strategy.md",
+      "sha256": "2c17d18ba27de49403864d1fb904b851c456d65c9e58cce06b7df18eb554e8c1"
+    },
+    {
+      "path": "doc/decisions/d5-user-interface.md",
+      "sha256": "0ff871cadc4edd5c84125e0e1639c74dbe62699b04d54d52e7256744f034d46f"
+    },
+    {
+      "path": "doc/open-questions.md",
+      "sha256": "27ed920c594311dd27309d8becfa83f4c250b1eb787716e4697838ee2fa8751c"
+    },
+    {
+      "path": "doc/product-spec.md",
+      "sha256": "6f3acd38d9cb5b7350de42f833b28cac9a03b5605c41b98313575b46787a0ef5"
+    },
+    {
+      "path": "specification-manifest.json",
+      "sha256": "5a73f70bd6d30046c8af5edd74de5512668da6e005fd9e796984e224a15f6892"
+    }
+  ],
+  "schema_version": 1
+}

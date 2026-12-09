@@ -5,7 +5,7 @@
       "id": "d1-product-scope",
       "title": "D1 Product Scope",
       "question": "What is the coding agent for, and what is the v0.1 scope? Internal Gorombo tooling dogfooded on Dan's repos (recommended) vs a product; interactive session agent (recommended) vs task executor.",
-      "status": "open",
+      "status": "resolved",
       "source_path": "doc/decisions/d1-product-scope.md",
       "affected_nodes": ["implement"]
     },
@@ -13,7 +13,7 @@
       "id": "d2-model-provider",
       "title": "D2 Model Provider",
       "question": "Which model/provider powers the agent and whose credentials? Anthropic API first (recommended, docs' examples assume it) with persistent-state escalation pattern, vs gateway vs local models via Flue custom providers.",
-      "status": "open",
+      "status": "resolved",
       "source_path": "doc/decisions/d2-model-provider.md",
       "affected_nodes": ["implement"]
     },
@@ -21,7 +21,7 @@
       "id": "d3-runtime-target",
       "title": "D3 Runtime Target",
       "question": "Which Flue deployment target for v0.1: Node.js locally or on a DO droplet (recommended — matches local() sandbox, sqlite durability, existing DO usage) vs Cloudflare Workers?",
-      "status": "open",
+      "status": "resolved",
       "source_path": "doc/decisions/d3-runtime-target.md",
       "affected_nodes": ["implement"]
     },
@@ -29,7 +29,7 @@
       "id": "d4-sandbox-strategy",
       "title": "D4 Sandbox Strategy",
       "question": "What execution environment does the agent get in v0.1: local() scoped to a workspace cwd on a trusted host/container/dedicated droplet (recommended) vs a remote sandbox adapter (E2B/Daytona) from the start?",
-      "status": "open",
+      "status": "resolved",
       "source_path": "doc/decisions/d4-sandbox-strategy.md",
       "affected_nodes": ["implement"]
     },
@@ -37,7 +37,7 @@
       "id": "d5-user-interface",
       "title": "D5 User Interface",
       "question": "How does the operator talk to the agent in v0.1: CLI + HTTP (recommended) vs CLI only vs adding a channel (Slack/GitHub) now?",
-      "status": "open",
+      "status": "resolved",
       "source_path": "doc/decisions/d5-user-interface.md",
       "affected_nodes": ["implement"]
     }

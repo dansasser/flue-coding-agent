@@ -1,12 +1,24 @@
 {
   "artifacts": [
     {
-      "path": "development-graph.json",
+      "path": ".development-graph/events.jsonl",
+      "sha256": "13c46fc09b8bb0f45a3431b485c25e2704ea4dac658494ebe4198f2514dd7659"
+    },
+    {
+      "path": ".development-graph/run.json",
+      "sha256": "a8fc064efe3373460e6d2c5561330ad0805baca67a738a1c29733fda51362d99"
+    },
+    {
+      "path": ".development-graph/snapshots/graph-v2-resolve-decisions-verifier-consumption.json",
       "sha256": "c4f21f69f267330bd85aa64184add317b1a7b83f3c82220992ed30cb7dd001f5"
     },
     {
+      "path": "development-graph.json",
+      "sha256": "fb545e6f49b388b7dab141150494f64a45947e947a8f9fce471f607ba82a6a33"
+    },
+    {
       "path": "development-graph.md",
-      "sha256": "1f4a959ca0cfd755a91ccdd71b9e9b1693716a0a338068c4a2fec9c568d0253e"
+      "sha256": "c21bbcfb3be7b33ade31c0869edb6e7bf415a258a6de1a0694bc4edd655a5d2f"
     },
     {
       "path": "doc/acceptance-spec.md",

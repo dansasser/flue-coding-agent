@@ -422,13 +422,73 @@
       "max_traversals": null,
       "to": "implement",
       "type": "consumes"
+    },
+    {
+      "artifacts": [
+        "decision:d1-product-scope"
+      ],
+      "condition": "Upstream acceptance evidence is current and verified.",
+      "exit_condition": null,
+      "from": "resolve-d1-product-scope",
+      "id": "resolve-d1-product-scope-to-verify-specification-set",
+      "max_traversals": null,
+      "to": "verify-specification-set",
+      "type": "consumes"
+    },
+    {
+      "artifacts": [
+        "decision:d2-model-provider"
+      ],
+      "condition": "Upstream acceptance evidence is current and verified.",
+      "exit_condition": null,
+      "from": "resolve-d2-model-provider",
+      "id": "resolve-d2-model-provider-to-verify-specification-set",
+      "max_traversals": null,
+      "to": "verify-specification-set",
+      "type": "consumes"
+    },
+    {
+      "artifacts": [
+        "decision:d3-runtime-target"
+      ],
+      "condition": "Upstream acceptance evidence is current and verified.",
+      "exit_condition": null,
+      "from": "resolve-d3-runtime-target",
+      "id": "resolve-d3-runtime-target-to-verify-specification-set",
+      "max_traversals": null,
+      "to": "verify-specification-set",
+      "type": "consumes"
+    },
+    {
+      "artifacts": [
+        "decision:d4-sandbox-strategy"
+      ],
+      "condition": "Upstream acceptance evidence is current and verified.",
+      "exit_condition": null,
+      "from": "resolve-d4-sandbox-strategy",
+      "id": "resolve-d4-sandbox-strategy-to-verify-specification-set",
+      "max_traversals": null,
+      "to": "verify-specification-set",
+      "type": "consumes"
+    },
+    {
+      "artifacts": [
+        "decision:d5-user-interface"
+      ],
+      "condition": "Upstream acceptance evidence is current and verified.",
+      "exit_condition": null,
+      "from": "resolve-d5-user-interface",
+      "id": "resolve-d5-user-interface-to-verify-specification-set",
+      "max_traversals": null,
+      "to": "verify-specification-set",
+      "type": "consumes"
     }
   ],
   "entry_nodes": [
     "capture-project-context"
   ],
   "graph_id": "flue-coding-agent",
-  "graph_version": 2,
+  "graph_version": 3,
   "nodes": [
     {
       "acceptance": [
@@ -852,6 +912,31 @@
         {
           "artifact": "doc/open-questions.md",
           "name": "doc/open questions.md",
+          "required": true
+        },
+        {
+          "artifact": "decision:d1-product-scope",
+          "name": "d1-product-scope decision",
+          "required": true
+        },
+        {
+          "artifact": "decision:d2-model-provider",
+          "name": "d2-model-provider decision",
+          "required": true
+        },
+        {
+          "artifact": "decision:d3-runtime-target",
+          "name": "d3-runtime-target decision",
+          "required": true
+        },
+        {
+          "artifact": "decision:d4-sandbox-strategy",
+          "name": "d4-sandbox-strategy decision",
+          "required": true
+        },
+        {
+          "artifact": "decision:d5-user-interface",
+          "name": "d5-user-interface decision",
           "required": true
         }
       ],

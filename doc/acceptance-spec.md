@@ -50,6 +50,17 @@ transcript, tool calls, state writes, and settlement are readable from the durab
 store (CLI or HTTP).
 **Evidence:** retrieved transcript + event stream.
 
+## A7 — Goal loop terminates (bounded, never eternal)
+
+**Given** a goal task whose completion is evidenced by passing checks, **when** the
+agent loops (act → recheck → correct), **then** it either: (a) reaches completion
+with durable check evidence and settles, or (b) exhausts its iteration budget or
+trips the no-progress detector and settles with a clear "stuck" report — in finite
+time, without an eternal loop.
+**Evidence:** transcript showing iteration accounting (phase/iteration state
+writes), the completion-evidence artifact or the stuck report, and a terminal
+settlement record.
+
 ## Out of scope for acceptance (v0.1)
 
 - Multi-tenant or untrusted-input handling.

@@ -1,0 +1,20 @@
+{
+  "actor": "opencode-agent",
+  "applied": true,
+  "authority": "local:dan-requested-graph-tracking",
+  "base_digest": "2395e00ec1143469d95ed8da3382cd1c102df9392776795803d92e5477cabf96",
+  "candidate_digest": "df8c2ba5ebcacc52c8ac8d3524abde6547f70da6727f4ebf04333f12bb4f7c29",
+  "changed": [
+    ".development-graph/events.jsonl",
+    ".development-graph/run.json",
+    ".development-graph/snapshots/graph-v2-resolve-decisions-verifier-consumption.json",
+    "development-graph.json",
+    "development-graph.md"
+  ],
+  "error": null,
+  "operation": "graph-mutation",
+  "plan_digest": "f02c315029342ee7e66ab7748d7de2810032f101014d6fdae4f1ec4b51338aee",
+  "schema_version": 1,
+  "state": "committed",
+  "transaction_id": "775dba2d-9b1e-45d0-96ea-f89821f82fd8"
+}

@@ -1,0 +1,62 @@
+{
+  "actor": "opencode-agent",
+  "artifacts": [
+    {
+      "candidate_sha256": "13c46fc09b8bb0f45a3431b485c25e2704ea4dac658494ebe4198f2514dd7659",
+      "mode": 384,
+      "path": ".development-graph/events.jsonl",
+      "prior_exists": true,
+      "prior_sha256": "5f5ee8941bd0d8d09f715db4680bf915964e2331cda3160380f1303b07c07642"
+    },
+    {
+      "candidate_sha256": "a8fc064efe3373460e6d2c5561330ad0805baca67a738a1c29733fda51362d99",
+      "mode": 384,
+      "path": ".development-graph/run.json",
+      "prior_exists": true,
+      "prior_sha256": "574812e75dba8fe0c3c2b0feb6e1b04e58a66236ea3ac7428cbd4f637ccb1ca8"
+    },
+    {
+      "candidate_sha256": "c4f21f69f267330bd85aa64184add317b1a7b83f3c82220992ed30cb7dd001f5",
+      "mode": 384,
+      "path": ".development-graph/snapshots/graph-v2-resolve-decisions-verifier-consumption.json",
+      "prior_exists": false,
+      "prior_sha256": null
+    },
+    {
+      "candidate_sha256": "fb545e6f49b388b7dab141150494f64a45947e947a8f9fce471f607ba82a6a33",
+      "mode": 384,
+      "path": "development-graph.json",
+      "prior_exists": true,
+      "prior_sha256": "c4f21f69f267330bd85aa64184add317b1a7b83f3c82220992ed30cb7dd001f5"
+    },
+    {
+      "candidate_sha256": "c21bbcfb3be7b33ade31c0869edb6e7bf415a258a6de1a0694bc4edd655a5d2f",
+      "mode": 420,
+      "path": "development-graph.md",
+      "prior_exists": true,
+      "prior_sha256": "1f4a959ca0cfd755a91ccdd71b9e9b1693716a0a338068c4a2fec9c568d0253e"
+    }
+  ],
+  "authority": "local:dan-requested-graph-tracking",
+  "base_digest": "2395e00ec1143469d95ed8da3382cd1c102df9392776795803d92e5477cabf96",
+  "candidate_digest": "df8c2ba5ebcacc52c8ac8d3524abde6547f70da6727f4ebf04333f12bb4f7c29",
+  "error": null,
+  "managed_inventory": {
+    "candidate_sha256": "594ab14aef6435c7f1bfe24545e8f85b3b9178b8f18f2eb6cc4f0c269af9a6b1",
+    "prior_exists": true,
+    "prior_mode": 511,
+    "prior_sha256": "e8e963a6c76196ca389ac4a400158c13d5f39b7912aa123677e3c7eea06978d5"
+  },
+  "metadata": {
+    "authority": "local:dan-requested-graph-tracking",
+    "entrypoint": "rewrite_graph",
+    "expected_graph_checksum": "ac25a00ba89600dc9a57fb587fb60f93a4175883ec537a661c4787bb395519eb",
+    "expected_run_version": 1,
+    "mutation_id": "resolve-decisions-verifier-consumption"
+  },
+  "operation": "graph-mutation",
+  "plan_digest": "f02c315029342ee7e66ab7748d7de2810032f101014d6fdae4f1ec4b51338aee",
+  "schema_version": 1,
+  "state": "committed",
+  "transaction_id": "775dba2d-9b1e-45d0-96ea-f89821f82fd8"
+}
