@@ -65,7 +65,7 @@ async function loadChecks(sandbox: {
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void;
 
 export interface RunChecksSetters {
-	setLastCheck: StateSetter<LastCheck | undefined>;
+	setLastCheck: StateSetter<LastCheck>;
 }
 
 /**

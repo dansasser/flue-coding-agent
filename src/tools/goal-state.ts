@@ -5,9 +5,15 @@ import type { GoalState, LastCheck } from '../shared/types.ts';
 /** Mirrors Flue's persistent-state setter shape (not re-exported by @flue/runtime). */
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void;
 
+/**
+ * Sentinel for "checks have never run": state values are JSON and cannot be
+ * undefined/unset, so the never-ran case is an explicit empty record.
+ */
+export const NEVER_RAN: LastCheck = { signature: '', passed: false, ranAt: '', results: [] };
+
 export interface MarkTaskCompleteSetters {
 	setGoal: StateSetter<GoalState>;
-	setLastCheck: StateSetter<LastCheck | undefined>;
+	setLastCheck: StateSetter<LastCheck>;
 }
 
 export interface ReportBlockedSetters {
@@ -47,14 +53,14 @@ export function createMarkTaskCompleteTool(setters: MarkTaskCompleteSetters) {
 			),
 		}),
 		async run({ data }) {
-			const lastCheck = readLatest<LastCheck | undefined>(setters.setLastCheck);
+			const lastCheck = readLatest<LastCheck>(setters.setLastCheck);
 			const goal = readLatest<GoalState>(setters.setGoal);
 			if (goal.phase === 'stuck') {
 				throw new Error(
 					'This task was already escalated as blocked. Do not declare completion; wait for the operator.',
 				);
 			}
-			if (!lastCheck || !lastCheck.passed) {
+			if (!lastCheck.passed) {
 				throw new Error(
 					'Refused: the most recent run_checks did not pass (or has never run). Run run_checks, fix any failures, and re-run until green before declaring completion.',
 				);

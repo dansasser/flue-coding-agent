@@ -14,14 +14,14 @@ state. Public repo: https://github.com/dansasser/flue-coding-agent
 
 ## Current state (2026-12-09, post Milestone 1)
 
-- **Milestone 1 walking skeleton: WORKING.** First live run succeeded: the agent
-  fixed the practice-repo bug, rechecked via `run_checks` (red→red→green),
-  called `mark_task_complete` with evidence, and terminated (12 tool calls,
-  sqlite-persisted). Loop shape verified: bash/read investigate → edit →
-  run_checks ×3 → mark_task_complete → done.
-- Spec approved (human gate recorded); owner amendments recorded same day.
-- **Next**: HTTP mount verification (`npm run dev`, POST to /agents/coding/<id>),
-  then the staging plan (Q5), then delivery (complete `implement` →
+- **Milestone 1 walking skeleton: WORKING (CLI + HTTP).** First live run fixed
+  the practice-repo bug end-to-end: investigated, fixed, rechecked via
+  `run_checks` (red → green), declared completion with evidence, terminated
+  (12 tool calls, sqlite-persisted). HTTP verified: POST → submission → loop →
+  `completed` settlement. Spec approved (human gate recorded); owner
+  amendments recorded same day.
+- **Next**: the staging plan (Q5), more dogfood (incl. the stuck/escalation
+  paths and a live `web_search` test), then delivery (complete `implement` →
   `verify-delivery` → `finish`). Lifecycle run
   `b6c4f027-3f9c-4874-9f10-1201ae409697`: 13 nodes verified, `implement` ready.
 - Graph tooling runs via **WSL** (needs Linux + Python 3.12; Ubuntu 24.04 has
@@ -81,6 +81,10 @@ state. Public repo: https://github.com/dansasser/flue-coding-agent
   in `app.ts`.
 - **`node --test test/` fails on Windows/Node 26** (positional dir not
   resolved); use bare `node --test` (auto-discovery) for cross-platform scripts.
+- **Flue persistent state: never `undefined`** — "there is no unset", writes of
+  `undefined` throw. An identity-updater read of never-written state returns
+  `undefined` too; give such state an explicit sentinel default (see
+  `NEVER_RAN` in `src/tools/goal-state.ts`). This bit the first HTTP run.
 - **Case sensitivity**: Windows FS is case-insensitive; keep all manifest/graph
   paths lowercase (a past `OPEN-QUESTIONS.md` clash bit us once).
 

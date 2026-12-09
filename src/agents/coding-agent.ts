@@ -16,6 +16,7 @@ import type { GoalState, LastCheck } from '../shared/types.ts';
 import {
 	createMarkTaskCompleteTool,
 	createReportBlockedTool,
+	NEVER_RAN,
 } from '../tools/goal-state.ts';
 import { createRunChecksTool } from '../tools/run-checks.ts';
 import { createWebSearchTool } from '../tools/web-search.ts';
@@ -90,7 +91,9 @@ export function CodingAgent() {
 	useSandbox(local({ cwd: config.workspace }));
 
 	const [goal, setGoal] = usePersistentState<GoalState>('goal', INITIAL_GOAL);
-	const [, setLastCheck] = usePersistentState<LastCheck | undefined>('lastCheck', undefined);
+	// Never-ran checks are an explicit sentinel, not undefined: state values
+	// are JSON and cannot be unset (a finish-hook identity read would throw).
+	const [, setLastCheck] = usePersistentState<LastCheck>('lastCheck', NEVER_RAN);
 	const [, setSearches] = usePersistentState<number>('searches', 0);
 
 	useSkill(taskCompletionSkill);
@@ -119,7 +122,7 @@ export function CodingAgent() {
 			latestGoal = previous;
 			return previous;
 		});
-		let latestCheck: LastCheck | undefined;
+		let latestCheck: LastCheck = NEVER_RAN;
 		setLastCheck((previous) => {
 			latestCheck = previous;
 			return previous;
@@ -129,10 +132,11 @@ export function CodingAgent() {
 
 		const iteration = current.iteration + 1;
 		const noProgressStreak =
-			latestCheck && latestCheck.signature === current.lastSignature
+			latestCheck.signature !== '' && latestCheck.signature === current.lastSignature
 				? current.noProgressStreak + 1
 				: 0;
-		const lastSignature = latestCheck ? latestCheck.signature : current.lastSignature;
+		const lastSignature =
+			latestCheck.signature !== '' ? latestCheck.signature : current.lastSignature;
 		const next: GoalState = { ...current, iteration, noProgressStreak, lastSignature };
 
 		// Bound 1: iteration cap.
@@ -165,7 +169,7 @@ export function CodingAgent() {
 		// Bound 3 (backstop): the framework itself caps continuation cycles at
 		// 32 per response and fails the submission loudly beyond that.
 
-		if (!latestCheck) {
+		if (latestCheck.signature === '') {
 			ctx.append({
 				kind: 'signal',
 				type: 'goal-loop-continue',
