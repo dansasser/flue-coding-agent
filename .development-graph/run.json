@@ -4,8 +4,8 @@
   "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
   "graph_id": "flue-coding-agent",
   "graph_version": 3,
-  "last_event_hash": "a225c8bc486ec8a05f25b4dfae87715b5d9bfc852c09756da3860c2e56fdd4e4",
-  "last_event_sequence": 40,
+  "last_event_hash": "82e5d6e5f6689b52c5863a08b8e0b4df0491f9c0732aa09cfa45b7a41d160e14",
+  "last_event_sequence": 42,
   "nodes": {
     "approve-specification": {
       "approval": null,
@@ -194,13 +194,49 @@
         "node_id": "implement",
         "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697"
       },
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "m2:implement"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/acceptance-evidence.md",
+            "src/agents/coding-agent.ts",
+            "src/tools/update-plan.ts",
+            "src/tools/plan-validation.ts",
+            "src/tools/run-checks.ts",
+            "src/tools/goal-state.ts",
+            "src/tools/web-search.ts",
+            "scripts/test-plan-validation.ts",
+            "fixtures/feature-repo/",
+            "fixtures/no-checks-repo/"
+          ],
+          "recorded_at": "2026-12-09T23:51:45+00:00",
+          "summary": "Milestones 1+2 built and acceptance-tested 2026-12-09. Walking skeleton (Connect provider, local() sandbox, sqlite sessions, CLI+HTTP) plus task-graph amendment: update_plan tool with pure validation (11 unit tests), graph-aware completion gate, per-node attempt caps, initialData briefing, no-checks honest-exit path. Acceptance A1-A11 evidenced (A4/A5 deferred, residual gaps listed) in doc/acceptance-evidence.md. Typecheck clean; live runs: practice-repo fix, feature-repo DAG, kill-and-continue recovery, briefing positive+negative, honest blocked report."
+        }
+      ],
       "generation": 4,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/acceptance-evidence.md",
+          "src/agents/coding-agent.ts",
+          "src/tools/update-plan.ts",
+          "src/tools/plan-validation.ts",
+          "src/tools/run-checks.ts",
+          "src/tools/goal-state.ts",
+          "src/tools/web-search.ts",
+          "scripts/test-plan-validation.ts",
+          "fixtures/feature-repo/",
+          "fixtures/no-checks-repo/"
+        ],
+        "recorded_at": "2026-12-09T23:51:45+00:00",
+        "summary": "Milestones 1+2 built and acceptance-tested 2026-12-09. Walking skeleton (Connect provider, local() sandbox, sqlite sessions, CLI+HTTP) plus task-graph amendment: update_plan tool with pure validation (11 unit tests), graph-aware completion gate, per-node attempt caps, initialData briefing, no-checks honest-exit path. Acceptance A1-A11 evidenced (A4/A5 deferred, residual gaps listed) in doc/acceptance-evidence.md. Typecheck clean; live runs: practice-repo fix, feature-repo DAG, kill-and-continue recovery, briefing positive+negative, honest blocked report."
+      },
       "lease": null,
-      "state": "ready"
+      "state": "verified"
     },
     "inventory-open-decisions": {
       "approval": null,
@@ -392,7 +428,7 @@
       "generation": 4,
       "last_result": null,
       "lease": null,
-      "state": "blocked"
+      "state": "ready"
     },
     "verify-specification-set": {
       "approval": null,
@@ -426,8 +462,8 @@
     }
   },
   "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697",
-  "run_version": 40,
+  "run_version": 42,
   "schema_version": 1,
   "status": "active",
-  "updated_at": "2026-12-09T23:00:53.684080Z"
+  "updated_at": "2026-12-09T23:51:45.867723Z"
 }
