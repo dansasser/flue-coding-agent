@@ -34,14 +34,20 @@ non-blocking question.
 
 ## Non-blocking questions
 
-- Q1: Repo hosting — push to GitHub (dansasser)? Private (recommended) or public?
-- Q2: Git identity for commits is currently a placeholder
-  (`dansasser@users.noreply.github.com`) — set the real one.
-- Q3: Which scratch/target repos should v0.1 dogfood on first? (feeds S2)
+- Q1: ~~Repo hosting~~ **RESOLVED 2026-12-09**: public GitHub repo; owner
+  directed "leave out keys" — public-repo hygiene added to architecture spec.
+- Q2: ~~Git identity~~ **RESOLVED 2026-12-09**: Daniel T Sasser II
+  <contact@gorombo.com> (from the owner's GitHub account); history rewritten.
+- Q3: **PROPOSED**: milestone 1 dogfoods on a purpose-built fixture repo (safe,
+  reproducible); graduate to real repos (e.g. dansasser/plans) once the loop is
+  proven. "Dogfooding" = using our own agent on real tasks. Feeds S2.
 - Q4: Should the agent be reachable from Ollie/Codex crew workflows later?
   (Flue channels — GitHub first — would be the surface; deferred per D5.)
 - Q5: Staging plan task→repo: propose concrete stage gates when drafting the
   implementation plan (D1 says staging design is ours to propose).
+- Q6: Web-search integration shape (owner amendment 2026-12-09): direct DDG
+  search endpoint vs coordinator chat wrapper — build spike decides; bounds and
+  citation rules already recorded in the architecture spec.
 
 ## Risks carried from research
 

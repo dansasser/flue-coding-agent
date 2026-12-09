@@ -63,6 +63,15 @@ A coding agent with **real-good loops** that handles tasks end to end:
 | R6 | Accepted tasks settle to completed/failed/aborted across restarts | proposed (Flue-provided) |
 | R7 | Destructive actions (push, delete, deploy) require operator approval | proposed |
 | R8 | Session transcript + evidence inspectable after the fact (sqlite) | proposed (D5) |
+| R9 | Web search tool for public facts (owner's DuckDuckGo tool via the Gorombo Local Agent coordinator) | added by owner 2026-12-09 |
+
+## Owner amendments (2026-12-09, post-approval)
+
+- **Web search**: the agent must have web search tools — Dan's DuckDuckGo tool
+  (Gorombo Local Agent coordinator). (`supplied`)
+- **Public repo**: this repository will be public — no keys or secrets in the repo
+  or its history; credentials via environment only. (`supplied`)
+- **README**: keep a maintained README. (`supplied`)
 
 ## Evidence
 

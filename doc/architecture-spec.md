@@ -61,6 +61,15 @@ Target repository workspace (scoped cwd, trusted host)
 5. **Tools** (`src/tools/`):
    - `run_checks` — repo's test/lint/typecheck commands; bounded output; failures
      returned verbosely, success silent.
+   - `web_search` — public-fact lookup via the owner's DuckDuckGo web-search tool
+     (Gorombo Local Agent coordinator; see the 2026-12-02 web-search handoff).
+     Coordinator's tested bounds: up to 3 searches and 4 model calls per turn, up
+     to 3 titles/URLs/snippets per search. Design rules: keep private file
+     contents out of public queries; cite only sources the tool actually returned
+     (the coordinator's first deployment rolled back over a fabricated link);
+     LAN endpoint details stay out of this public repo (env config at build
+     time). ⚠ Spike: direct search endpoint vs coordinator chat wrapper —
+     decide during the build spike.
    - Approval-gated tools for destructive actions (Flue's documented pattern:
      record args + `terminate: true`; decision arrives as a dispatched signal
      through an authenticated route; `execute` idempotent).
@@ -80,6 +89,10 @@ Target repository workspace (scoped cwd, trusted host)
 - Conversation + state: sqlite file in the project workspace.
 - Code changes: only inside the target repo workspace; git is the audit trail.
 - No customer data in v0.1. Model credentials: env/secret reference only.
+- **Public-repo hygiene** (owner decision 2026-12-09): no keys, tokens, or secret
+  values in the repo or git history — ever. `.env` is gitignored; credentials are
+  injected from the environment (Connect bearer via env var, DDG coordinator
+  endpoint via env var). Pre-push secret scan is part of the delivery routine.
 
 ## Behavior contracts
 

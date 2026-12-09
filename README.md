@@ -5,9 +5,17 @@ agent framework from the creators of Astro.
 
 ## Status
 
-**Research / specification phase.** No product code yet. Flue 2.3.1 is installed
-(`@flue/runtime`, `@flue/cli`).
+**Specification approved by Dan Sasser 2026-12-09** (lifecycle graph: all spec
+nodes verified, approval gate recorded). Implementation node is ready.
 
+Owner amendments recorded 2026-12-09 (post-approval):
+- **Web search**: agent gets a `web_search` tool via Dan's DuckDuckGo tool
+  (Gorombo Local Agent coordinator) — bounds + citation rules in the architecture spec.
+- **Public repo**: this repo is public — no keys or secrets in the repo or git
+  history, ever; credentials via environment only.
+- **README**: keep this README maintained.
+
+- Flue 2.3.1 installed (`@flue/runtime`, `@flue/cli`).
 - `doc/research/` — research notes (Flue framework, coding-agent harness best practices)
 - `doc/product-spec.md`, `doc/architecture-spec.md`, `doc/acceptance-spec.md`,
   `doc/constraints-and-risks.md`, `doc/open-questions.md` — first-pass specs
