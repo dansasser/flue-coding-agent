@@ -1,0 +1,10 @@
+{
+  "name": "practice-repo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A tiny fixture repository for exercising the coding agent's goal loop.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
