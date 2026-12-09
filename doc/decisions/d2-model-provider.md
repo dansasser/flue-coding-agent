@@ -33,9 +33,9 @@ a custom OpenAI-compatible provider.
   (`data: {"choices":[{"delta":...}]}`).
 - Tool calling: **OK** — model returned `tool_calls` with correct name and JSON
   arguments for a function schema.
-- Auth: bearer token; local key file
-  `%LOCALAPPDATA%\GoromboConnect\credentials\models-api.key` (value never enters
-  the repo, prompts, or logs — reference via `.env` / secret at implementation).
+- Auth: bearer token; the local key-file location is documented in the
+  `gorombo-connect` skill (kept out of this public repo). The value never enters
+  the repo, prompts, or logs — reference via `.env` / secret at implementation.
 - Route + model documented in the `gorombo-connect` skill.
 
 ## Consequences
