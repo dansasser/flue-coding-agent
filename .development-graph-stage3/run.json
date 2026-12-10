@@ -4,8 +4,8 @@
   "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
   "graph_id": "flue-coding-agent",
   "graph_version": 3,
-  "last_event_hash": "059d594e0a363636d8ba7901c081f85214a8b09275439ca5b24ac7164dc785e9",
-  "last_event_sequence": 26,
+  "last_event_hash": "165a65e0ce4c417a60f4b09e9154ba36849ef034e891ad509f9e925df2cfbc21",
+  "last_event_sequence": 32,
   "nodes": {
     "approve-specification": {
       "approval": null,
@@ -165,13 +165,33 @@
     },
     "finish": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "s3:finish"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "development-graph.json",
+            "doc/acceptance-evidence.md"
+          ],
+          "recorded_at": "2026-12-10T09:54:16+00:00",
+          "summary": "Stage 3 delivered and the stage-3 run closed: amendment-4 spec verified and approved by Dan Sasser 2026-12-10, implementation verified, delivery verified with A12–A15 + regression evidence. The milestone 1–2 run (.development-graph/, run_version 54) remains closed and preserved. Next: stage 4 (fleet/orchestration) is out of scope per owner design; optional A7 live test parked."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "development-graph.json",
+          "doc/acceptance-evidence.md"
+        ],
+        "recorded_at": "2026-12-10T09:54:16+00:00",
+        "summary": "Stage 3 delivered and the stage-3 run closed: amendment-4 spec verified and approved by Dan Sasser 2026-12-10, implementation verified, delivery verified with A12–A15 + regression evidence. The milestone 1–2 run (.development-graph/, run_version 54) remains closed and preserved. Next: stage 4 (fleet/orchestration) is out of scope per owner design; optional A7 live test parked."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "implement": {
       "approval": {
@@ -184,13 +204,49 @@
         "node_id": "implement",
         "run_id": "049d6372-bca8-4186-ab4f-3bfec7d7c00c"
       },
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "s3:implement"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "src/tools/check-discovery.ts",
+            "src/tools/git-snapshot.ts",
+            "src/tools/conventions-brief.ts",
+            "src/tools/run-checks.ts",
+            "src/tools/goal-state.ts",
+            "src/shared/config.ts",
+            "src/agents/coding-agent.ts",
+            "scripts/test-check-discovery.ts",
+            "scripts/test-git-gate.ts",
+            "doc/acceptance-evidence.md"
+          ],
+          "recorded_at": "2026-12-10T09:54:16+00:00",
+          "summary": "Stage-3 implementation per amendment 4: check auto-discovery (pure module src/tools/check-discovery.ts — package.json → Makefile → CI workflows → jest/vitest/mocha precedence, package-manager detection, manifest-hash cache; 16 unit tests), run_checks integration with per-workspace cache + discovered-provenance output, repo-conventions brief tool (assemble_conventions_brief, idempotent, recorded as evidence), git discipline (read-only git_snapshot tool + completion-gate enforcement in mark_task_complete: agent-branch commits required, default branch never committed to, nothing pushed without operator instruction; 9 gate unit tests), budget profiles (repo 24/5/6 auto-detected via .git + package manifest or CODE_AGENT_PROFILE; task 12/3/4 unchanged), finish-hook conventions nudge + prompt updates. Typecheck clean; npm run test:validation 36/36 (also fixed the Windows-broken directory form). Live runs: m3-discovery-1 (discovery + brief + branch discipline end-to-end), m3-regression-1 (task-profile unchanged), m3-gate-1 (4-node DAG gate run on fresh minimatch clone: +7 convention-clean tests 449→456, commit 5328159 on agent/readme-test-coverage, main untouched at f3eda4b, nothing pushed)."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "src/tools/check-discovery.ts",
+          "src/tools/git-snapshot.ts",
+          "src/tools/conventions-brief.ts",
+          "src/tools/run-checks.ts",
+          "src/tools/goal-state.ts",
+          "src/shared/config.ts",
+          "src/agents/coding-agent.ts",
+          "scripts/test-check-discovery.ts",
+          "scripts/test-git-gate.ts",
+          "doc/acceptance-evidence.md"
+        ],
+        "recorded_at": "2026-12-10T09:54:16+00:00",
+        "summary": "Stage-3 implementation per amendment 4: check auto-discovery (pure module src/tools/check-discovery.ts — package.json → Makefile → CI workflows → jest/vitest/mocha precedence, package-manager detection, manifest-hash cache; 16 unit tests), run_checks integration with per-workspace cache + discovered-provenance output, repo-conventions brief tool (assemble_conventions_brief, idempotent, recorded as evidence), git discipline (read-only git_snapshot tool + completion-gate enforcement in mark_task_complete: agent-branch commits required, default branch never committed to, nothing pushed without operator instruction; 9 gate unit tests), budget profiles (repo 24/5/6 auto-detected via .git + package manifest or CODE_AGENT_PROFILE; task 12/3/4 unchanged), finish-hook conventions nudge + prompt updates. Typecheck clean; npm run test:validation 36/36 (also fixed the Windows-broken directory form). Live runs: m3-discovery-1 (discovery + brief + branch discipline end-to-end), m3-regression-1 (task-profile unchanged), m3-gate-1 (4-node DAG gate run on fresh minimatch clone: +7 convention-clean tests 449→456, commit 5328159 on agent/readme-test-coverage, main untouched at f3eda4b, nothing pushed)."
+      },
       "lease": null,
-      "state": "ready"
+      "state": "verified"
     },
     "inventory-open-decisions": {
       "approval": null,
@@ -362,13 +418,37 @@
     },
     "verify-delivery": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "s3:verify-delivery"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/acceptance-evidence.md",
+            "doc/product-spec.md",
+            "doc/architecture-spec.md",
+            "doc/acceptance-spec.md"
+          ],
+          "recorded_at": "2026-12-10T09:54:16+00:00",
+          "summary": "Delivery verified against doc/acceptance-evidence.md (stage-3 section): A12 PASS (live + 16 unit tests), A13 PASS (brief assembled from minimatch's own artifacts, followed by the agent), A14 PASS (live positive on two runs + 9 unit negative tests covering every refusal path incl. metacharacter branch skipping), A15 PASS (gate run: 4-node DAG, +7 tests, independently re-verified — operator-side npm test re-run: 'pass: 456 tests', exit 0), regression PASS (task-profile unchanged). Residual gaps unchanged and honestly listed: A7 budget-exhaustion not live-tested, A9 reopen not model-live. Pre-push secret scan clean (changeset + full history)."
+        }
+      ],
       "generation": 1,
-      "last_result": null,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/acceptance-evidence.md",
+          "doc/product-spec.md",
+          "doc/architecture-spec.md",
+          "doc/acceptance-spec.md"
+        ],
+        "recorded_at": "2026-12-10T09:54:16+00:00",
+        "summary": "Delivery verified against doc/acceptance-evidence.md (stage-3 section): A12 PASS (live + 16 unit tests), A13 PASS (brief assembled from minimatch's own artifacts, followed by the agent), A14 PASS (live positive on two runs + 9 unit negative tests covering every refusal path incl. metacharacter branch skipping), A15 PASS (gate run: 4-node DAG, +7 tests, independently re-verified — operator-side npm test re-run: 'pass: 456 tests', exit 0), regression PASS (task-profile unchanged). Residual gaps unchanged and honestly listed: A7 budget-exhaustion not live-tested, A9 reopen not model-live. Pre-push secret scan clean (changeset + full history)."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "verify-specification-set": {
       "approval": null,
@@ -400,8 +480,8 @@
     }
   },
   "run_id": "049d6372-bca8-4186-ab4f-3bfec7d7c00c",
-  "run_version": 26,
+  "run_version": 32,
   "schema_version": 1,
-  "status": "active",
-  "updated_at": "2026-12-10T09:05:41.280960Z"
+  "status": "completed",
+  "updated_at": "2026-12-10T09:54:19.651826Z"
 }
