@@ -132,6 +132,44 @@ Target repository workspace (scoped cwd, trusted host)
     sessions keyed by conversation id. Continuation (R11) rides the same
     conversation: state and graph resume from the record log.
 
+## Stage 3 — repo-level jobs (amendment 4, 2026-12-10)
+
+Design for the stage-3 requirements (R13–R16). Gate target: minimatch v11
+(verified green on the operator's machine 2026-12-10; selection rationale in
+the product spec, amendment 4).
+
+1. **Check auto-discovery (R13)** — a pure, unit-testable module
+   (`src/tools/check-discovery.ts`) walks a candidate repo tree and returns
+   the first confident check command by precedence:
+   `package.json` `scripts.test` → Makefile `test` target →
+   `.github/workflows/*` test steps → known runner configs
+   (jest/vitest/mocha/tap/ubq). `run_checks` consumes the discovered command
+   when no explicit command is configured; the result is cached per workspace
+   in persistent state (re-discovery only when the cache is empty or the
+   manifest changes). No match → the existing honest no-checks path.
+2. **Repo-conventions brief (R14)** — at session start (first iteration), the
+   agent assembles a bounded brief (token-capped) from the repo's own
+   artifacts: CONTRIBUTING.md, README, AGENTS.md/`.claude` instruction files,
+   lint/format configs (`.prettierrc*`, oxlint, eslint), tsconfig, and recent
+   commit-message style (`git log --oneline -20`). The brief is injected into
+   the working context as guidance and recorded in persistent state as
+   evidence. Repo docs win over generic defaults on conflict.
+3. **Budget profiles (R15)** — profile selection at session start:
+   auto-detect (workspace root has `.git` + a package manifest → repo
+   profile) or explicit `CODE_AGENT_PROFILE=repo`. Repo-profile recommended
+   caps: maxIterations 24, maxSearches 5, nodeAttemptCap 6 (numbers are a
+   recommendation pending owner review); env overrides
+   (`CODE_AGENT_MAX_*`) keep working as today.
+4. **Git discipline (R16)** — a read-only `git_snapshot` tool (current
+   branch, dirty-file list, recent commits) run through the existing
+   `local()` sandbox; the agent creates `agent/<task-slug>` from the default
+   branch at job start and commits there. Completion-gate enforcement in
+   `mark_task_complete`: a repo-profile job cannot settle while the workspace
+   is on the default branch with uncommitted changes, or without an
+   agent-branch commit hash recorded as evidence. The agent never pushes,
+   merges, or touches the default branch (push requires explicit operator
+   instruction — an R7 destructive-action surface with its approval gate).
+
 ## Data ownership
 
 - Conversation + state: sqlite file in the project workspace.

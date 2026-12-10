@@ -68,6 +68,10 @@ A coding agent with **real-good loops** that handles tasks end to end:
 | R10 | **Task graph**: the agent decomposes a goal into a task DAG (nodes with status, dependencies, evidence, attempt counts); it works only ready nodes; a node is done only with evidence; completion requires all nodes verified | amendment 2, owner 2026-12-09 |
 | R11 | **Session continuation**: a session (conversation id) can be continued across submissions; task graph, budgets, and evidence persist and resume coherently | amendment 2, owner 2026-12-09 |
 | R12 | **Dispatch-target readiness**: the agent accepts a structured briefing (`initialData`: goal, workspace) so a higher-level orchestrator can dispatch it as a full agent; prose messages remain the fallback | amendment 2, owner 2026-12-09 |
+| R13 | **Check auto-discovery**: the agent discovers a repo's check command itself (package.json scripts → Makefile → CI workflow → known runners), runs it via `run_checks`, and caches it per workspace; no manual check configuration | amendment 4, stage 3 |
+| R14 | **Repo-conventions brief**: at session start the agent assembles a conventions brief from the repo's own artifacts (CONTRIBUTING, README, lint/format configs, tsconfig, agent-instruction files) and follows it as guidance; recorded as evidence | amendment 4, stage 3 |
+| R15 | **Repo-level budgets**: repo jobs run under larger caps than task-level jobs (auto-detected or explicit profile); env overrides preserved | amendment 4, stage 3 |
+| R16 | **Git discipline**: repo work happens on an agent branch (`agent/<task-slug>`); the default branch is never committed to or merged by the agent; no push without explicit operator instruction; branch + commits are completion evidence | amendment 4; confirmed at stage entry 2026-12-10 |
 
 ## Staging plan (proposed — resolves Q5)
 
@@ -79,11 +83,15 @@ Stage gates, each with its acceptance evidence:
 2. **Stage 2 — task graph** (this amendment): task-level jobs as 1–5 node DAGs,
    evidence-gated nodes, session continuation, structured briefing. Gate: A1,
    A2, A7–A11 pass.
-3. **Stage 3 — repo-level jobs**: real small repos; repo-conventions skill;
-   check auto-discovery; larger budgets; git audit discipline (proposed: the
-   agent commits on a working branch and leaves the merge to the operator —
-   to be confirmed at stage entry). Gate: stage-2 scenarios plus one real-repo
-   multi-node job with full evidence.
+3. **Stage 3 — repo-level jobs** (ENTERED 2026-12-10, amendment 4): real small
+   repos; repo-conventions skill; check auto-discovery; larger budgets; git
+   audit discipline (CONFIRMED at stage entry 2026-12-10: the agent commits on
+   a working branch and leaves the merge to the operator). Gate target:
+   minimatch v11 (selected + verified green on the operator's machine
+   2026-12-10). Gate: stage-2 scenarios (A1–A11) still pass plus one
+   real-repo multi-node job with full evidence (A12–A15). Governed by a new
+   lifecycle run (`.development-graph-stage3/`); the completed milestone 1–2
+   run (`.development-graph/`, run_version 54) is preserved.
 4. **Stage 4 — fleet** (OUT OF SCOPE, later): multi-agent orchestration and
    shared state. Owner design, deliberately not built here (owner 2026-12-09:
    "focus on building this coding agent ... we'll decide later how they all
@@ -122,6 +130,51 @@ Stage gates, each with its acceptance evidence:
   v0.1 (no destructive tools exist; any future destructive surface ships with
   its approval gate at stage 3). Stage-3 git discipline confirmed: the agent
   commits on a working branch, the operator merges. (`supplied`)
+
+### Amendment 4 (2026-12-10, stage-3 entry)
+
+- **Stage 3 gate target — minimatch** (isaacs/minimatch v11.0.12, MIT):
+  selected and verified green on the operator's machine 2026-12-10 —
+  `npm install` (52 packages, 8s) + `npm test` (tshy build + `ubq` runner) →
+  **449 tests pass, exit 0** on Node 26.5/Windows. Rejected candidates:
+  `dotenv` (now a polyglot monorepo — too big), `nanoid` v6 (test chain uses
+  `rm -rf`, breaks on Windows cmd), `chalk` (fine, but thinner conventions
+  surface than minimatch's TS + lint/format/snapshot stack). Rationale: right
+  size for the budgets (~5.8k LOC src+test, 4 TS source files), real
+  conventions to discover (prettier, oxlint, tsconfig, typedoc, ubq snapshots,
+  GitHub CI, a `.claude` directory), cross-platform green. (`supplied` —
+  owner delegated the pick: "Idk which one. I guess pick one")
+- **Check auto-discovery (R13)**: the agent discovers the repo's check command
+  instead of manual configuration. Precedence: `package.json` `scripts.test`
+  → Makefile `test` target → CI workflow test steps (`.github/workflows/*`) →
+  known runner configs (jest/vitest/mocha/tap/ubq). First confident match
+  wins; the discovered command is cached per workspace in persistent state;
+  nothing found → the existing honest no-checks path (`report_blocked` with
+  unblock instructions). (`design — recommendation for owner review`)
+- **Repo-conventions brief (R14)**: at session start the agent assembles a
+  conventions brief from the repo's own artifacts — CONTRIBUTING.md, README,
+  AGENTS.md/`.claude` instruction files, lint/format configs, tsconfig, recent
+  commit-message style — and follows it as guidance; the repo's own docs win
+  over generic defaults on conflict. The brief is recorded as evidence.
+  (`design — recommendation for owner review`)
+- **Repo-level budgets (R15)**: repo jobs run under larger caps — recommended
+  defaults: maxIterations 24, maxSearches 5, nodeAttemptCap 6 (env overrides
+  preserved as today). Profile selection: auto-detect (workspace root has
+  `.git` + a package manifest → repo profile) or explicit
+  `CODE_AGENT_PROFILE=repo`. (`design — numbers are a recommendation for
+  owner review`)
+- **Git discipline (R16, confirmed at stage entry)**: the agent works on a
+  branch `agent/<task-slug>` cut from the default branch; commits only on
+  that branch; never commits to, force-pushes, or merges the default branch;
+  no push at all without explicit operator instruction. Enforcement (shape is
+  a recommendation for owner review): a read-only `git_snapshot` tool (current
+  branch, dirty files, recent commits) + completion-gate enforcement —
+  `mark_task_complete` refuses to settle a repo-profile job while the
+  workspace sits on the default branch with uncommitted changes, or without an
+  agent-branch commit recorded as evidence.
+- **Stage 3 gate**: stage-2 scenarios (A1–A11) still pass, plus one real-repo
+  multi-node job on minimatch with full evidence (A12–A15 in the acceptance
+  spec). (`supplied` staging plan, elaborated)
 
 ## Evidence
 

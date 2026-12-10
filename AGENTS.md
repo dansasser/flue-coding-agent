@@ -59,6 +59,10 @@ state. Public repo: https://github.com/dansasser/flue-coding-agent
     destructive tools; any future destructive surface ships with its approval
     gate at stage 3). Stage-3 git discipline confirmed: agent commits on a
     working branch, operator merges.
+  - **Better web search → research agent (owner 2026-12-10):** an optional
+    search-API backend (Brave/Tavily/Serper via env var) is saved for a future
+    research agent, not this coding agent. Direct DuckDuckGo stays as the
+    zero-config default here; no evasion work against DDG challenge pages.
 
 ## Environment quirks (learned the hard way — don't re-learn)
 
@@ -91,13 +95,24 @@ state. Public repo: https://github.com/dansasser/flue-coding-agent
 
 ## Next steps (in order)
 
-1. **Stage 3 — repo-level jobs**: real small repos, repo-conventions skill,
-   check auto-discovery, git discipline (confirmed 2026-12-10: agent commits
-   on a working branch, operator merges).
+1. **Stage 3 — repo-level jobs (ENTERED 2026-12-10)**: governed by a NEW
+   lifecycle run in `.development-graph-stage3/` (the completed milestone
+   1–2 run stays in `.development-graph/`, run_version 54 — never overwrite
+   an existing event ledger; init refuses). Amendment 4 drafted across
+   product/architecture/acceptance specs (R13–R16, A12–A15); gate target
+   **minimatch v11** selected + verified green on this machine (449 tests,
+   exit 0). Pending: Dan's approval of amendment 4 (two flagged
+   recommendations: budget numbers 24/5/6, git-enforcement shape
+   `git_snapshot` + completion-gate), then walk the new run:
+   context → define/decisions → verify-specification-set → approve →
+   implement (auto-discovery first) → verify-delivery → finish.
 2. **Live budget-exhaustion test** (A7 residual): an adversarial task to watch
    the iteration cap escalate — optional, low priority.
 3. Fleet/orchestration integration — owner design, later stage (out of scope
    here; the agent is dispatch-ready via R12).
+4. **Research agent** (parked 2026-12-10): better web search (optional
+   search-API backend via env var) belongs to a future research agent, not
+   this coding agent.
 
 ## Pointers
 

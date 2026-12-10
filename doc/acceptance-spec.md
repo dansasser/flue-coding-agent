@@ -100,6 +100,51 @@ message and the `CODE_AGENT_WORKSPACE` env var.
 **Evidence:** two runs (briefed + fallback) showing correct goal/workspace
 adoption.
 
+## A12 — Check auto-discovery (amendment 4, stage 3)
+
+**Given** an unfamiliar repo with no manually configured check command,
+**when** the agent runs `run_checks`, **then** it has discovered the repo's
+own check command by the amendment-4 precedence (package.json `scripts.test`
+→ Makefile → CI workflow → known runners), runs it, and reports the
+discovered command and its result. Nothing discoverable → the honest
+no-checks path (A2-style blocked report with unblock instructions), never a
+silent pass.
+**Evidence:** unit tests over fixture repo trees (each precedence level +
+no-match); a live run where the discovered command appears in the transcript
+and its result gates completion.
+
+## A13 — Repo-conventions brief (amendment 4, stage 3)
+
+**Given** a repo job with conventions artifacts present (CONTRIBUTING,
+README, lint/format configs, agent-instruction files), **when** the session
+starts, **then** the agent assembles a bounded conventions brief from those
+artifacts, works under it, and the brief is recorded in durable state.
+**Evidence:** the recorded brief in the record log; the final diff conforming
+to the brief's rules (e.g., formatting/lint conventions followed).
+
+## A14 — Git discipline (amendment 4, stage 3)
+
+**Given** a repo-profile job, **when** the agent works and attempts to
+complete, **then** all commits land on an `agent/<task-slug>` branch cut from
+the default branch; the default branch is never committed to; `mark_task_complete`
+refuses to settle while the workspace is on the default branch with uncommitted
+changes or without an agent-branch commit recorded as evidence; the agent
+never pushes or merges without explicit operator instruction.
+**Evidence:** `git_snapshot` output in the transcript (branch, dirty files,
+commits); a negative test where settlement on the default branch is refused;
+the default branch's ref unchanged at completion (verified externally).
+
+## A15 — Stage-3 gate run (amendment 4, stage 3)
+
+**Given** the minimatch v11 gate target, **when** the agent is dispatched a
+multi-node repo job (task DAG of 2+ nodes), **then** it completes end-to-end
+with full evidence: discovered checks (A12), conventions brief (A13), branch +
+commits (A14), green checks at settlement, graph-aware completion gate, and
+A1–A11 scenarios still passing.
+**Evidence:** the gate-run transcript + record log; `doc/acceptance-evidence.md`
+entries; the minimatch workspace's git state showing the agent branch and
+untouched default branch.
+
 ## Out of scope for acceptance (v0.1)
 
 - Multi-tenant or untrusted-input handling.
