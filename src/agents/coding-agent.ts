@@ -119,8 +119,10 @@ export function CodingAgent() {
 	// wrapped in a first-party workspace-confinement guard. The guard enforces
 	// at the sandbox fs layer that file tools cannot read/write outside the
 	// workspace (vanilla local() does not — verified empirically; see
-	// src/shared/guarded-sandbox.ts). exec remains a documented OS-level gap:
-	// real containment is a container/droplet (the Gorombo deployment model).
+	// src/shared/guarded-sandbox.ts). exec is not confined — that is inherent
+	// to giving the agent a shell; this agent runs on any computer the operator
+	// chooses, and stronger isolation (container/VM) is a per-deployment
+	// operator choice, not a property of the agent.
 	useSandbox(guardSandboxFactory(local({ cwd: workspace })));
 
 	const [goal, setGoal] = usePersistentState<GoalState>('goal', INITIAL_GOAL);

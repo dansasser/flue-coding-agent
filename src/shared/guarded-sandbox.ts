@@ -4,12 +4,11 @@ import type { Sandbox, SandboxFactory } from '@flue/runtime';
 /**
  * Workspace-confinement wrapper (security hardening, 2026-12-10).
  *
- * Empirical probe (2026-12-10, Flue 2.3.1, scripts in doc/research):
- * vanilla `local()` has NO filesystem confinement — traversal reads/writes,
- * absolute paths outside the workspace, parent listings, and exec escapes are
- * all allowed (cwd is a default, not a boundary). The env allowlist IS
- * enforced: the model's shell sees ~16 allowlisted vars; API keys never
- * reach it.
+ * Empirical probe (2026-12-10, Flue 2.3.1): vanilla `local()` has NO
+ * filesystem confinement — traversal reads/writes, absolute paths outside the
+ * workspace, parent listings, and exec escapes are all allowed (cwd is a
+ * default, not a boundary). The env allowlist IS enforced: the model's shell
+ * sees ~16 allowlisted vars; API keys never reach it.
  *
  * This wrapper enforces confinement at the sandbox fs layer: every
  * path-taking operation resolves against the workspace root and is refused
@@ -20,11 +19,14 @@ import type { Sandbox, SandboxFactory } from '@flue/runtime';
  * Honest gaps (documented, not papered over):
  * - `exec` passes through unguarded: the bash tool runs arbitrary commands by
  *   design (repo work needs npm/git). Command-string inspection would be
- *   fragile false security. Real bash containment is OS-level — container or
- *   dedicated VM (the Gorombo deployment model: each customer's droplet).
+ *   fragile false security. This agent is a general tool that runs on any
+ *   computer the operator chooses — it is not tied to one machine or product.
+ *   If a given run wants stronger isolation, that is an operator choice made
+ *   per deployment (e.g. run the agent inside a container or VM), not a
+ *   property of the agent itself.
  * - grep/glob shell out (rg/find) like bash: same gap class.
  * - Symlink/junction escapes: the guard validates lexical paths; a symlink
- *   inside the workspace pointing outside is not covered (deployment-level).
+ *   inside the workspace pointing outside is not covered.
  */
 
 export function guardSandbox(sandbox: Sandbox, root: string): Sandbox {
@@ -78,7 +80,7 @@ export function guardSandbox(sandbox: Sandbox, root: string): Sandbox {
 		},
 		// Pure resolver — no access happens here; the operations above validate.
 		resolvePath: (p: string) => sandbox.resolvePath(p),
-		// Documented gap: arbitrary commands by design; containment is OS-level.
+		// Documented gap: arbitrary commands by design; see header note.
 		exec: (command: string, options?: { cwd?: string; env?: Record<string, string>; timeoutMs?: number; signal?: AbortSignal }) =>
 			sandbox.exec(command, options),
 	} as Sandbox;

@@ -93,8 +93,10 @@ Runtime-enforced limits (Agent Behavior reference):
     - **Mitigation shipped**: `src/shared/guarded-sandbox.ts` wraps the factory
       and enforces workspace confinement at the sandbox fs layer (every
       path-taking op resolves against the root; escapes are refused). `exec`
-      remains an honest OS-level gap — real bash containment is a container or
-      dedicated VM (the Gorombo droplet model). Covered by
+      is not confined — that is inherent to giving the agent a shell; this
+      agent runs on any computer the operator chooses, and stronger isolation
+      (container/VM) is a per-deployment operator choice, not a property of the
+      agent. Covered by
       `scripts/test-guarded-sandbox.ts` (9 tests, incl. a differential baseline
       proving vanilla `local()` does not confine).
 - **Remote adapters**: E2B, Daytona, Modal, Cloudflare Sandbox/Computer (`flue add

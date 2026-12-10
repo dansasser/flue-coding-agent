@@ -12,6 +12,12 @@ checks) → correct → recheck again **until done with evidence**, bounded so i
 never loop eternally. Staged: individual tasks first, full repo jobs as the end
 state. Public repo: https://github.com/dansasser/flue-coding-agent
 
+**Scope correction (owner, 2026-12-10):** this is a general tool that runs on any
+computer the operator chooses (Windows, WSL, Linux) — it is NOT a Gorombo
+customer-facing product and is not tied to any droplet or deployment model. The
+Gorombo per-customer droplet model is about Ollie; do not conflate the two in
+docs, comments, or answers.
+
 ## Current state (2026-12-10, stage 3 delivered + confinement guard)
 
 - **Workspace-confinement guard (2026-12-10, owner-directed hardening)**: no

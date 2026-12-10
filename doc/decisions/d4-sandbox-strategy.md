@@ -60,8 +60,10 @@ working directory.
   closes the fs gap without adding a provider dependency.
 - **Honest residual gap (unchanged):** `exec`/`bash` is arbitrary-command by
   design and passes through unguarded — command-string inspection would be
-  fragile false security. Real containment remains OS-level: trusted host,
-  container, or dedicated droplet (the Gorombo deployment model). This amendment
+  fragile false security. This agent is a general tool that runs on any computer
+  the operator chooses — it is not tied to one machine or product; if a given run
+  wants stronger isolation, that is an operator choice made per deployment (e.g.
+  container/VM). This amendment
   tightens file-tool confinement; it does **not** turn `local()` into an isolation
   boundary. The revisit trigger above still stands.
 - **Platform note:** the guard uses Node's `path` module, so it is

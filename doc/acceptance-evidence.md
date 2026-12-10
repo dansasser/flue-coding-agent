@@ -89,8 +89,10 @@ possible while still pointing at files / handing files / doing repo work.
 - **Shipped:** `src/shared/guarded-sandbox.ts` — first-party wrapper enforcing
   confinement at the sandbox fs layer (every path-taking op resolves against the
   workspace root; escapes refused). Wired via
-  `guardSandboxFactory(local({ cwd: workspace }))`. `exec`/bash remains an
-  honest OS-level gap (real containment = container/dedicated droplet).
+  `guardSandboxFactory(local({ cwd: workspace }))`. `exec`/bash is not
+  confined — inherent to giving the agent a shell. This agent runs on any
+  computer the operator chooses; stronger isolation, if a run wants it, is a
+  per-deployment operator choice (e.g. container/VM), not a property of the agent.
 - **Unit evidence:** `scripts/test-guarded-sandbox.ts` 9/9 (incl. differential
   baseline). `npm run test:validation` 45/45. `tsc --noEmit` clean.
 - **Live evidence (`smoke-guard-2`):** full agent run through the real runtime.
