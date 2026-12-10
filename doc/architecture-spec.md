@@ -91,15 +91,19 @@ Target repository workspace (scoped cwd, trusted host)
    - `mark_task_complete` — completion gate: refuses unless all nodes verified
      and the latest checks are green; records evidence.
    - `report_blocked` — honest exit: records the reason, settles the loop.
-   - `web_search` — public-fact lookup via the owner's DuckDuckGo web-search tool
-     (Gorombo Local Agent coordinator; see the 2026-12-02 web-search handoff).
-     Coordinator's tested bounds: up to 3 searches and 4 model calls per turn, up
-     to 3 titles/URLs/snippets per search. Design rules: keep private file
-     contents out of public queries; cite only sources the tool actually returned
-     (the coordinator's first deployment rolled back over a fabricated link);
-     LAN endpoint details stay out of this public repo (env config at build
-     time). Resolved during Milestone 1: no direct search endpoint is exposed —
-     the coordinator chat wrapper is the shape.
+   - `web_search` — public-fact lookup via **direct DuckDuckGo search**
+     (owner correction 2026-12-10: self-contained in the agent; NOT wired
+     through the local agent coordinator — the coding agent is standalone).
+     Implementation: DuckDuckGo GET endpoints, `lite.duckduckgo.com/lite/`
+     primary with `html.duckduckgo.com/html/` fallback (probed 2026-12-10:
+     lite returns real results from the operator's network; html currently
+     serves HTTP 202 challenge pages there). HTTP 202 / challenge pages are
+     detected and reported honestly, never parsed as empty results. Bounds:
+     ≤3 results per search (hard), ≤3 searches per session (state counter).
+     Design rules: keep private file contents out of public queries; cite only
+     sources the tool actually returned. Live-tested 2026-12-10 (SQLite
+     release lookup: search → cited URL → file written → green checks →
+     completed).
    - Approval-gated tools for destructive actions (Flue's documented pattern:
      record args + `terminate: true`; decision arrives as a dispatched signal
      through an authenticated route; `execute` idempotent). Deferred to
@@ -135,8 +139,10 @@ Target repository workspace (scoped cwd, trusted host)
 - No customer data in v0.1. Model credentials: env/secret reference only.
 - **Public-repo hygiene** (owner decision 2026-12-09): no keys, tokens, or secret
   values in the repo or git history — ever. `.env` is gitignored; credentials are
-  injected from the environment (Connect bearer via env var, DDG coordinator
-  endpoint via env var). Pre-push secret scan is part of the delivery routine.
+  injected from the environment (Connect bearer via env var). Pre-push secret
+  scan is part of the delivery routine. The agent carries no dependency on the
+  operator's private LAN infrastructure (owner correction 2026-12-10): web
+  search is direct DuckDuckGo, model access is the Connect endpoint.
 
 ## Behavior contracts
 

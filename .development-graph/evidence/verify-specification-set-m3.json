@@ -1,0 +1,21 @@
+{
+  "changed_paths": [],
+  "errors": [],
+  "operation": "verify",
+  "summary": {
+    "decisions": 5,
+    "documents": 5,
+    "graph": {
+      "canonical_sha256": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
+      "edges": 40,
+      "graph_id": "flue-coding-agent",
+      "nodes": 16,
+      "version": 3
+    },
+    "local_links_checked": 0,
+    "validation": "PASS",
+    "warning_count": 0
+  },
+  "valid": true,
+  "warnings": []
+}

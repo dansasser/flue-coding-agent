@@ -51,8 +51,8 @@ instead of looping.
   custom provider, `local()` sandbox scoped to the workspace, sqlite sessions,
   goal-loop enforcement via `useAgentFinish`
 - `src/tools/` — `run_checks` (deterministic recheck), `mark_task_complete` /
-  `report_blocked` (completion gate + honest exit), `web_search` (DuckDuckGo
-  via the local coordinator)
+  `report_blocked` (completion gate + honest exit), `web_search` (direct
+  DuckDuckGo, self-contained), `update_plan` (task-graph editor)
 - `src/skills/task-completion/` — the verified-completion checklist skill
 - `fixtures/practice-repo/` — a tiny repo with a deliberately failing test
   suite, for exercising the loop

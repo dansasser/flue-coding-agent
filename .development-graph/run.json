@@ -4,19 +4,19 @@
   "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
   "graph_id": "flue-coding-agent",
   "graph_version": 3,
-  "last_event_hash": "82e5d6e5f6689b52c5863a08b8e0b4df0491f9c0732aa09cfa45b7a41d160e14",
-  "last_event_sequence": 42,
+  "last_event_hash": "0d6c00660be8b78ce7fcc8d36b859c7580f60a44fbf973ed88ad0df1bd9930f5",
+  "last_event_sequence": 54,
   "nodes": {
     "approve-specification": {
       "approval": null,
       "attempts": 0,
       "completed_idempotency_keys": [],
       "evidence": [],
-      "generation": 4,
+      "generation": 5,
       "last_result": {
         "approver": "Dan Sasser",
         "decision": "approved",
-        "evidence_digest": "a28cae4a25b423ac7c38288013fdb8f614abcaa840b4968abb29be5256892a45"
+        "evidence_digest": "de70ba602063bbef94364a088179463558002af0dae6048b03f1ef92bcae89af"
       },
       "lease": null,
       "state": "verified"
@@ -175,20 +175,40 @@
     },
     "finish": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
-      "generation": 4,
-      "last_result": null,
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "m3:finish"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "development-graph.json",
+            "doc/acceptance-evidence.md"
+          ],
+          "recorded_at": "2026-12-10T08:25:53+00:00",
+          "summary": "Milestone 2 delivered and run closed: spec (amendment 3) verified and approved, implementation verified, delivery verified with owner decisions recorded. Next milestone: stage 3 repo-level jobs (real repos, conventions skill, check auto-discovery, git discipline as confirmed)."
+        }
+      ],
+      "generation": 5,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "development-graph.json",
+          "doc/acceptance-evidence.md"
+        ],
+        "recorded_at": "2026-12-10T08:25:53+00:00",
+        "summary": "Milestone 2 delivered and run closed: spec (amendment 3) verified and approved, implementation verified, delivery verified with owner decisions recorded. Next milestone: stage 3 repo-level jobs (real repos, conventions skill, check auto-discovery, git discipline as confirmed)."
+      },
       "lease": null,
-      "state": "blocked"
+      "state": "verified"
     },
     "implement": {
       "approval": {
-        "approved_at": "2026-12-09T23:00:53.253012Z",
+        "approved_at": "2026-12-10T08:23:59.024164Z",
         "approver": "Dan Sasser",
         "decision": "approved",
-        "evidence_digest": "a28cae4a25b423ac7c38288013fdb8f614abcaa840b4968abb29be5256892a45",
+        "evidence_digest": "de70ba602063bbef94364a088179463558002af0dae6048b03f1ef92bcae89af",
         "gate_node_id": "approve-specification",
         "graph_checksum": "3f22dc3dbdc30d0bbf2b8a8124b9286836e72e065238a96702f46d6da9388700",
         "node_id": "implement",
@@ -196,44 +216,33 @@
       },
       "attempts": 1,
       "completed_idempotency_keys": [
-        "m2:implement"
+        "m2:implement",
+        "m3:implement"
       ],
       "evidence": [
         {
           "actor": "opencode-agent",
           "artifacts": [
-            "doc/acceptance-evidence.md",
-            "src/agents/coding-agent.ts",
-            "src/tools/update-plan.ts",
-            "src/tools/plan-validation.ts",
-            "src/tools/run-checks.ts",
-            "src/tools/goal-state.ts",
             "src/tools/web-search.ts",
-            "scripts/test-plan-validation.ts",
-            "fixtures/feature-repo/",
-            "fixtures/no-checks-repo/"
+            "src/tools/plan-validation.ts",
+            "src/agents/coding-agent.ts",
+            "doc/acceptance-evidence.md"
           ],
-          "recorded_at": "2026-12-09T23:51:45+00:00",
-          "summary": "Milestones 1+2 built and acceptance-tested 2026-12-09. Walking skeleton (Connect provider, local() sandbox, sqlite sessions, CLI+HTTP) plus task-graph amendment: update_plan tool with pure validation (11 unit tests), graph-aware completion gate, per-node attempt caps, initialData briefing, no-checks honest-exit path. Acceptance A1-A11 evidenced (A4/A5 deferred, residual gaps listed) in doc/acceptance-evidence.md. Typecheck clean; live runs: practice-repo fix, feature-repo DAG, kill-and-continue recovery, briefing positive+negative, honest blocked report."
+          "recorded_at": "2026-12-10T08:25:53+00:00",
+          "summary": "Milestone 2 implementation as amended 2026-12-10 (amendment 3): task graph (update_plan + pure plan-validation, 11/11 unit tests), graph-aware completion gate, per-node attempt caps, initialData briefing, no-checks honest-exit path, and standalone direct DuckDuckGo web_search (lite primary, html fallback; coordinator wiring removed per owner correction). Typecheck clean. Live runs: m2-feature-1 (DAG lifecycle), m2-continuation-2 (kill-mid-work recovery), m2-nochecks-1 (honest blocked report), m2-websearch-2 (rate-limit degradation: honest fallback, zero fabrication), m2-websearch-3 (direct DDG end-to-end: search -> cited URL -> deliverable -> green checks -> completed)."
         }
       ],
-      "generation": 4,
+      "generation": 5,
       "last_result": {
         "actor": "opencode-agent",
         "artifacts": [
-          "doc/acceptance-evidence.md",
-          "src/agents/coding-agent.ts",
-          "src/tools/update-plan.ts",
-          "src/tools/plan-validation.ts",
-          "src/tools/run-checks.ts",
-          "src/tools/goal-state.ts",
           "src/tools/web-search.ts",
-          "scripts/test-plan-validation.ts",
-          "fixtures/feature-repo/",
-          "fixtures/no-checks-repo/"
+          "src/tools/plan-validation.ts",
+          "src/agents/coding-agent.ts",
+          "doc/acceptance-evidence.md"
         ],
-        "recorded_at": "2026-12-09T23:51:45+00:00",
-        "summary": "Milestones 1+2 built and acceptance-tested 2026-12-09. Walking skeleton (Connect provider, local() sandbox, sqlite sessions, CLI+HTTP) plus task-graph amendment: update_plan tool with pure validation (11 unit tests), graph-aware completion gate, per-node attempt caps, initialData briefing, no-checks honest-exit path. Acceptance A1-A11 evidenced (A4/A5 deferred, residual gaps listed) in doc/acceptance-evidence.md. Typecheck clean; live runs: practice-repo fix, feature-repo DAG, kill-and-continue recovery, briefing positive+negative, honest blocked report."
+        "recorded_at": "2026-12-10T08:25:53+00:00",
+        "summary": "Milestone 2 implementation as amended 2026-12-10 (amendment 3): task graph (update_plan + pure plan-validation, 11/11 unit tests), graph-aware completion gate, per-node attempt caps, initialData briefing, no-checks honest-exit path, and standalone direct DuckDuckGo web_search (lite primary, html fallback; coordinator wiring removed per owner correction). Typecheck clean. Live runs: m2-feature-1 (DAG lifecycle), m2-continuation-2 (kill-mid-work recovery), m2-nochecks-1 (honest blocked report), m2-websearch-2 (rate-limit degradation: honest fallback, zero fabrication), m2-websearch-3 (direct DDG end-to-end: search -> cited URL -> deliverable -> green checks -> completed)."
       },
       "lease": null,
       "state": "verified"
@@ -422,13 +431,37 @@
     },
     "verify-delivery": {
       "approval": null,
-      "attempts": 0,
-      "completed_idempotency_keys": [],
-      "evidence": [],
-      "generation": 4,
-      "last_result": null,
+      "attempts": 1,
+      "completed_idempotency_keys": [
+        "m3:verify-delivery"
+      ],
+      "evidence": [
+        {
+          "actor": "opencode-agent",
+          "artifacts": [
+            "doc/acceptance-evidence.md",
+            "doc/product-spec.md",
+            "doc/architecture-spec.md",
+            "doc/open-questions.md"
+          ],
+          "recorded_at": "2026-12-10T08:25:53+00:00",
+          "summary": "Delivery verified against doc/acceptance-evidence.md: A1/A2/A3/A6/A7/A8/A10/A11 live PASS; A9 unit-tested (reopen path); A4 accepted vacuously for v0.1 by owner 2026-12-10 (no destructive tools exist; any future destructive surface ships with its approval gate at stage 3); A5 remains deferred. Owner delivery decisions recorded 2026-12-10: A4 vacuous-accept and stage-3 git discipline (agent commits on a working branch, operator merges). Residual gaps listed honestly: A7 budget-exhaustion not live-tested (code + framework backstop only), A9 reopen not exercised by the model live. Pre-push secret scan clean; no coordinator/LAN references in committed content."
+        }
+      ],
+      "generation": 5,
+      "last_result": {
+        "actor": "opencode-agent",
+        "artifacts": [
+          "doc/acceptance-evidence.md",
+          "doc/product-spec.md",
+          "doc/architecture-spec.md",
+          "doc/open-questions.md"
+        ],
+        "recorded_at": "2026-12-10T08:25:53+00:00",
+        "summary": "Delivery verified against doc/acceptance-evidence.md: A1/A2/A3/A6/A7/A8/A10/A11 live PASS; A9 unit-tested (reopen path); A4 accepted vacuously for v0.1 by owner 2026-12-10 (no destructive tools exist; any future destructive surface ships with its approval gate at stage 3); A5 remains deferred. Owner delivery decisions recorded 2026-12-10: A4 vacuous-accept and stage-3 git discipline (agent commits on a working branch, operator merges). Residual gaps listed honestly: A7 budget-exhaustion not live-tested (code + framework backstop only), A9 reopen not exercised by the model live. Pre-push secret scan clean; no coordinator/LAN references in committed content."
+      },
       "lease": null,
-      "state": "ready"
+      "state": "verified"
     },
     "verify-specification-set": {
       "approval": null,
@@ -436,34 +469,35 @@
       "completed_idempotency_keys": [
         "spec-chain:verify-specification-set",
         "spec-amend:verify",
-        "spec-m2:verify"
+        "spec-m2:verify",
+        "spec-m3:verify"
       ],
       "evidence": [
         {
           "actor": "opencode-agent",
           "artifacts": [
-            ".development-graph/evidence/verify-specification-set-m2.json"
+            ".development-graph/evidence/verify-specification-set-m3.json"
           ],
-          "recorded_at": "2026-12-09T23:00:50+00:00",
-          "summary": "Composite verification PASS over the Milestone-2-amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+          "recorded_at": "2026-12-10T08:23:57+00:00",
+          "summary": "Composite verification PASS over the amendment-3 spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
         }
       ],
-      "generation": 4,
+      "generation": 5,
       "last_result": {
         "actor": "opencode-agent",
         "artifacts": [
-          ".development-graph/evidence/verify-specification-set-m2.json"
+          ".development-graph/evidence/verify-specification-set-m3.json"
         ],
-        "recorded_at": "2026-12-09T23:00:50+00:00",
-        "summary": "Composite verification PASS over the Milestone-2-amended spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
+        "recorded_at": "2026-12-10T08:23:57+00:00",
+        "summary": "Composite verification PASS over the amendment-3 spec set: 5 decisions, 5 documents, graph v3, 0 errors, 0 warnings."
       },
       "lease": null,
       "state": "verified"
     }
   },
   "run_id": "b6c4f027-3f9c-4874-9f10-1201ae409697",
-  "run_version": 42,
+  "run_version": 54,
   "schema_version": 1,
-  "status": "active",
-  "updated_at": "2026-12-09T23:51:45.867723Z"
+  "status": "completed",
+  "updated_at": "2026-12-10T08:25:56.315271Z"
 }

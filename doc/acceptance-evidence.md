@@ -20,13 +20,23 @@ queries (`scripts/read-state.mjs`, `scripts/read-settlements.mjs`,
 | A10 — Session continuation | **PASS** | Run `m2-continuation-2`: after the kill (A3), the continuation submission resumed the same conversation — graph state (revision 1 at kill) carried forward to completion (revision 3, both nodes verified); `goal.phase: done`; no re-planning from scratch. |
 | A11 — Structured briefing | **PASS** | Run `m2-briefing-1`: `--data` briefing `{goal, workspace}` adopted — agent worked the briefed workspace (files changed there, not in the env default) and the briefed goal (tests untouched). Negative: `maxIterations: 0` rejected at creation ("Expected >=1 but received 0"). |
 
-## Residual gaps (honest list)
+## Residual gaps (honest list — updated 2026-12-10)
 
 1. A7 budget-exhaustion path not live-tested (code + framework backstop only).
 2. A9 reopen not exercised by the model live (unit tests only).
-3. `web_search` wired but not live-tested end-to-end (coordinator round-trip);
-   bounds and citation rules enforced in code.
-4. A4/A5 deferred decisions pending operator review.
+3. ~~web_search not live-tested~~ **RESOLVED 2026-12-10**: re-wired to direct
+   DuckDuckGo (owner correction: standalone, not via the coordinator) and
+   live-tested — run `m2-websearch-3`: search returned real results, the agent
+   cited the returned URL, wrote the deliverable, completed green. Bonus
+   evidence: run `m2-websearch-2` (DuckDuckGo rate-limited all attempts — the
+   agent exhausted its budget honestly, fell back to verifying against
+   sqlite.org directly, documented the fallback in its deliverable, zero
+   fabrication) and run `m2-websearch-1` (pre-existing red checks + no-modify
+   constraint → precise blocked report naming the conflict).
+4. ~~A4/A5 deferred decisions~~ **RESOLVED 2026-12-10 (owner)**: A4 accepted
+   vacuously for v0.1 (approval gate ships with any future destructive
+   surface, stage 3); A5 stays deferred; stage-3 git discipline confirmed
+   (agent commits on a working branch, operator merges).
 
 ## Tooling added for this evidence
 

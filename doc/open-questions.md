@@ -49,9 +49,11 @@ non-blocking question.
 - Q5: ~~Staging plan~~ **RESOLVED (proposed)** 2026-12-09: four stage gates in
   `doc/product-spec.md` (walking skeleton ✓ → task graph → repo-level jobs →
   fleet/orchestration out of scope).
-- Q6: ~~Web-search integration shape~~ **RESOLVED** 2026-12-09: no direct DDG
-  endpoint is exposed by the coordinator — the chat-wrapper shape is what's
-  built (bounds + citation rules in the architecture spec).
+- Q6: ~~Web-search integration shape~~ **RESOLVED + CORRECTED**: initially
+  wired through the local agent coordinator; owner correction 2026-12-10 —
+  the coding agent is standalone and gets its own direct DuckDuckGo search
+  (lite endpoint primary, html fallback). Coordinator/fleet integrations are
+  a later stage, not this agent's concern.
 - Q7: **NEW (owner 2026-12-09)**: orchestration + cross-agent shared state are
   out of scope for this agent — owner design, later. The agent only needs to be
   a clean dispatch target (R12) and keep its task graph per-instance.

@@ -9,12 +9,8 @@ export interface AgentConfig {
 	maxSearches: number;
 	/** Max finish-point attempts per running node before it is failed + escalated. */
 	nodeAttemptCap: number;
-	/** Gorombo Local Agent coordinator base URL, or undefined when unconfigured. */
-	coordinatorUrl: string | undefined;
 	/** OpenAI-compatible Gorombo Connect base URL. */
 	connectBaseUrl: string;
-	/** Coordinator model used for web searches. */
-	coordinatorModel: string;
 }
 
 function positiveInt(name: string, fallback: number): number {
@@ -38,8 +34,6 @@ export function loadConfig(): AgentConfig {
 		maxIterations: positiveInt('CODE_AGENT_MAX_ITERATIONS', 12),
 		maxSearches: positiveInt('CODE_AGENT_MAX_SEARCHES', 3),
 		nodeAttemptCap: positiveInt('CODE_AGENT_NODE_ATTEMPTS', 4),
-		coordinatorUrl: process.env.GOROMBO_LOCAL_AGENT_URL?.trim() || undefined,
 		connectBaseUrl: process.env.GOROMBO_CONNECT_BASE_URL?.trim() || 'https://connect.gorombo.com/qwen/v1',
-		coordinatorModel: process.env.GOROMBO_LOCAL_AGENT_MODEL?.trim() || 'dr-tulu2:4b-q4-k-m',
 	};
 }

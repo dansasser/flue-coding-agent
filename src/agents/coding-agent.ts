@@ -122,14 +122,7 @@ export function CodingAgent() {
 	useTool(createRunChecksTool({ setLastCheck }));
 	useTool(createMarkTaskCompleteTool({ setGoal, setLastCheck, setTaskGraph }));
 	useTool(createReportBlockedTool({ setGoal }));
-	useTool(
-		createWebSearchTool({
-			setSearches,
-			maxSearches: config.maxSearches,
-			coordinatorUrl: config.coordinatorUrl,
-			coordinatorModel: config.coordinatorModel,
-		}),
-	);
+	useTool(createWebSearchTool({ setSearches, maxSearches: config.maxSearches }));
 
 	// -------------------------------------------------------------------------
 	// The enforcement seam: runs at every would-stop point. Inspects the task

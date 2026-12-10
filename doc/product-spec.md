@@ -64,7 +64,7 @@ A coding agent with **real-good loops** that handles tasks end to end:
 | R6 | Accepted tasks settle to completed/failed/aborted across restarts | proposed (Flue-provided) |
 | R7 | Destructive actions (push, delete, deploy) require operator approval | proposed |
 | R8 | Session transcript + evidence inspectable after the fact (sqlite) | proposed (D5) |
-| R9 | Web search tool for public facts (owner's DuckDuckGo tool via the Gorombo Local Agent coordinator) | added by owner 2026-12-09 |
+| R9 | Web search tool for public facts — **self-contained DuckDuckGo search inside the agent** (owner correction 2026-12-10: not via the local agent coordinator; the coding agent is standalone) | added by owner 2026-12-09; corrected 2026-12-10 |
 | R10 | **Task graph**: the agent decomposes a goal into a task DAG (nodes with status, dependencies, evidence, attempt counts); it works only ready nodes; a node is done only with evidence; completion requires all nodes verified | amendment 2, owner 2026-12-09 |
 | R11 | **Session continuation**: a session (conversation id) can be continued across submissions; task graph, budgets, and evidence persist and resume coherently | amendment 2, owner 2026-12-09 |
 | R12 | **Dispatch-target readiness**: the agent accepts a structured briefing (`initialData`: goal, workspace) so a higher-level orchestrator can dispatch it as a full agent; prose messages remain the fallback | amendment 2, owner 2026-12-09 |
@@ -110,6 +110,18 @@ Stage gates, each with its acceptance evidence:
   orchestrating agent; shared state across agents is the owner's design and
   not built here. The agent only needs to be a clean dispatch target (R12).
   (`supplied`)
+
+### Amendment 3 (2026-12-10, owner correction)
+
+- **Web search is standalone**: the coding agent gets its own direct
+  DuckDuckGo search — it must NOT be wired through the local agent
+  coordinator. "It shouldn't be wired through the coordinator... the coding
+  agent can get web search too." The coordinator/fleet integrations are a
+  later stage. (`supplied`)
+- **Delivery decisions** (2026-12-10): A4 accepted as vacuously satisfied for
+  v0.1 (no destructive tools exist; any future destructive surface ships with
+  its approval gate at stage 3). Stage-3 git discipline confirmed: the agent
+  commits on a working branch, the operator merges. (`supplied`)
 
 ## Evidence
 
