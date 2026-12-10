@@ -15,8 +15,14 @@ import { local } from '@flue/runtime/node';
 import * as v from 'valibot';
 import { loadConfig } from '../shared/config.ts';
 import { deriveReady } from '../shared/types.ts';
-import type { GoalState, LastCheck, TaskGraph } from '../shared/types.ts';
-import { EMPTY_GRAPH } from '../shared/types.ts';
+import type {
+	ConventionsBriefState,
+	DiscoveredCheckState,
+	GoalState,
+	LastCheck,
+	TaskGraph,
+} from '../shared/types.ts';
+import { EMPTY_GRAPH, NO_BRIEF, NO_DISCOVERY } from '../shared/types.ts';
 import {
 	createMarkTaskCompleteTool,
 	createReportBlockedTool,
@@ -25,6 +31,8 @@ import {
 import { createRunChecksTool, NO_CHECKS_SIGNATURE } from '../tools/run-checks.ts';
 import { createUpdatePlanTool } from '../tools/update-plan.ts';
 import { createWebSearchTool } from '../tools/web-search.ts';
+import { createGitSnapshotTool } from '../tools/git-snapshot.ts';
+import { createConventionsBriefTool } from '../tools/conventions-brief.ts';
 import taskCompletionSkill from '../skills/task-completion/SKILL.md';
 
 const config = loadConfig();
@@ -116,13 +124,30 @@ export function CodingAgent() {
 	const [, setLastCheck] = usePersistentState<LastCheck>('lastCheck', NEVER_RAN);
 	const [, setSearches] = usePersistentState<number>('searches', 0);
 	const [taskGraph, setTaskGraph] = usePersistentState<TaskGraph>('taskGraph', EMPTY_GRAPH);
+	// Stage 3 (amendment 4): discovery cache + conventions brief, both with
+	// explicit sentinels (never-ran is a value, not undefined).
+	const [, setDiscoveredCheck] = usePersistentState<DiscoveredCheckState>(
+		'discoveredCheck',
+		NO_DISCOVERY,
+	);
+	const [, setConventionsBrief] = usePersistentState<ConventionsBriefState>(
+		'conventionsBrief',
+		NO_BRIEF,
+	);
 
 	useSkill(taskCompletionSkill);
 	useTool(createUpdatePlanTool({ setTaskGraph }));
-	useTool(createRunChecksTool({ setLastCheck }));
-	useTool(createMarkTaskCompleteTool({ setGoal, setLastCheck, setTaskGraph }));
+	useTool(createRunChecksTool({ setLastCheck, setDiscoveredCheck }));
+	useTool(
+		createMarkTaskCompleteTool(
+			{ setGoal, setLastCheck, setTaskGraph },
+			{ repoProfile: config.profile === 'repo' },
+		),
+	);
 	useTool(createReportBlockedTool({ setGoal }));
 	useTool(createWebSearchTool({ setSearches, maxSearches: config.maxSearches }));
+	useTool(createGitSnapshotTool());
+	useTool(createConventionsBriefTool({ setConventionsBrief }));
 
 	// -------------------------------------------------------------------------
 	// The enforcement seam: runs at every would-stop point. Inspects the task
@@ -146,6 +171,11 @@ export function CodingAgent() {
 		let latestGraph: TaskGraph = EMPTY_GRAPH;
 		setTaskGraph((previous) => {
 			latestGraph = previous;
+			return previous;
+		});
+		let latestBrief: ConventionsBriefState = NO_BRIEF;
+		setConventionsBrief((previous) => {
+			latestBrief = previous;
 			return previous;
 		});
 		if (latestGoal.phase !== 'working') return; // done or stuck: settle
@@ -238,14 +268,26 @@ export function CodingAgent() {
 			return;
 		}
 
-		// Branch: no checks are configured — completion can never be evidenced
-		// here; route to an honest blocked report instead of burning budget.
+		// Branch (stage 3): repo job without a conventions brief — orient first.
+		if (config.profile === 'repo' && !latestBrief.assembled) {
+			ctx.append({
+				kind: 'signal',
+				type: 'goal-loop-conventions-brief',
+				tagName: 'goal-loop',
+				body: "This is a repo-profile job and no conventions brief has been assembled. Call assemble_conventions_brief first — it reads the repo's own conventions and records them in durable state. Then check git_snapshot: repo work happens on an agent/<task-slug> branch, never on the default branch.",
+			});
+			return;
+		}
+
+		// Branch: no checks are configured or discoverable — completion can
+		// never be evidenced here; route to an honest blocked report instead
+		// of burning budget.
 		if (latestCheck.signature === NO_CHECKS_SIGNATURE) {
 			ctx.append({
 				kind: 'signal',
 				type: 'goal-loop-no-checks',
 				tagName: 'goal-loop',
-				body: 'This repository has no checks configured (no agent-checks.json, no package.json test script), so completion cannot be evidenced with passing checks. Call report_blocked and explain that the operator must configure checks first. Do not retry run_checks — the configuration will not change by itself.',
+				body: 'This repository has no checks configured or discoverable (searched: agent-checks.json, package.json test script, Makefile, CI workflows, jest/vitest/mocha configs), so completion cannot be evidenced with passing checks. Call report_blocked and explain that the operator must configure checks first. Do not retry run_checks — the configuration will not change by itself.',
 			});
 			return;
 		}
@@ -317,12 +359,15 @@ export function CodingAgent() {
 		'4. **Revise the plan as you learn**: update_plan accepts the whole graph; pass the CURRENT revision (the last accepted result\'s revision — do not increment). Status flow: pending -> running -> verified (with evidence). If a later step contradicts a verified node, reopen it (status back to pending, with a reopenReason) — its dependents reset automatically.',
 		'5. **Complete**: when every node is verified and the checks are green, call mark_task_complete with your evidence.',
 		'6. **Or stop honestly**: if you cannot proceed (missing information, a decision only the operator can make, an environment failure), call report_blocked with a precise reason. Do not guess, and do not loop.',
+		'7. **Repo jobs**: orient before working — call git_snapshot (see the branch state), create or switch to an agent branch `agent/<task-slug>` (never commit on the default branch), and call assemble_conventions_brief (the repo\'s own conventions, recorded in durable state). Checks are auto-discovered (package.json → Makefile → CI workflows → runner configs); run_checks reports what it found and where.',
 		'',
 		'## Hard rules',
 		'- Never declare completion without a verified task graph AND green checks. mark_task_complete refuses otherwise.',
 		'- Keep every change inside the workspace. Git is the audit trail.',
+		'- Git discipline (repo jobs): every commit lands on an agent/<task-slug> branch; never commit to, merge, or push the default branch — the operator merges. mark_task_complete refuses settlement otherwise.',
+		'- Follow the conventions brief: the repo\'s own conventions (formatting, lint, layout, commit style) win over generic defaults.',
 		'- web_search is for public facts only (library versions, docs, current events). Never put private file contents, credentials, or anything secret from this repository into a search query. Cite only URLs the search actually returned.',
-		`- Budgets: ${maxIterations} recheck cycles per session, ${config.nodeAttemptCap} attempts per node, ${config.maxSearches} web searches. The framework stops you if you loop; investigate deeply before editing and verify after every change so you spend them well.`,
+		`- Budgets (${config.profile} profile): ${maxIterations} recheck cycles per session, ${config.nodeAttemptCap} attempts per node, ${config.maxSearches} web searches. The framework stops you if you loop; investigate deeply before editing and verify after every change so you spend them well.`,
 		'- A clear blocked report beats an eternal loop. When stuck, report honestly and stop.',
 	].join('\n');
 }

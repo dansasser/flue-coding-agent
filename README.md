@@ -5,6 +5,21 @@ agent framework from the creators of Astro.
 
 ## Status
 
+**Stage 3 — repo-level jobs: built and acceptance-tested (2026-12-10).** The
+agent works in real repositories: check commands are **auto-discovered**
+(package.json → Makefile → CI workflows → runner configs, cached per workspace
+with manifest-hash invalidation); a **repo-conventions brief** is assembled from
+the repo's own artifacts and recorded as evidence; **git discipline** is
+enforced at the completion gate (work happens on `agent/<task-slug>` branches,
+the default branch is never committed to, nothing is pushed without operator
+instruction); and repo jobs run under **larger budgets** (profile auto-detected
+from `.git` + package manifest, or `CODE_AGENT_PROFILE=repo`). Gate run: a
+4-node job on a fresh minimatch clone added 7 convention-clean tests (449 →
+456, independently re-verified), committed on an agent branch, main untouched.
+Evidence: `doc/acceptance-evidence.md` (A12–A15 + regression). Amendment 4
+approved by Dan Sasser 2026-12-10; governed by the stage-3 lifecycle run
+(`.development-graph-stage3/`).
+
 **Milestone 2 — task graph: built and acceptance-tested (2026-12-09).** The
 agent plans goals as an evidence-gated task DAG (`update_plan`), works ready
 nodes, and completes only with every node verified + green checks. Session
@@ -13,7 +28,7 @@ briefings (for future orchestration) all verified. Evidence:
 `doc/acceptance-evidence.md` (A1–A11). Spec amendment approved by Dan
 Sasser 2026-12-09 (governed cycle recorded in the lifecycle graph).
 
-Four-stage plan: walking skeleton ✓ → task graph ✓ → repo-level jobs (next) →
+Four-stage plan: walking skeleton ✓ → task graph ✓ → repo-level jobs ✓ →
 fleet/orchestration (out of scope, owner design).
 
 **Milestone 1 — walking skeleton: working (2026-12-09).** The agent ran a real
@@ -23,8 +38,9 @@ and terminated. Specification approved by Dan Sasser 2026-12-09 (lifecycle
 graph: all spec nodes verified, approval gate recorded).
 
 Owner amendments recorded 2026-12-09 (post-approval):
-- **Web search**: agent gets a `web_search` tool via Dan's DuckDuckGo tool
-  (Gorombo Local Agent coordinator) — bounds + citation rules in the architecture spec.
+- **Web search**: agent gets a `web_search` tool — originally specified via the
+  local coordinator, **superseded 2026-12-10 (amendment 3)**: the agent runs
+  its own direct DuckDuckGo search (standalone, no LAN dependency).
 - **Public repo**: this repo is public — no keys or secrets in the repo or git
   history, ever; credentials via environment only.
 - **README**: keep this README maintained.
@@ -39,25 +55,33 @@ Owner amendments recorded 2026-12-09 (post-approval):
 node_modules\.bin\flue run src/agents/coding-agent.ts --id my-task-1 -m "The tests are failing; the tests are correct — fix the implementation."
 ```
 
-The loop is bounded three ways: an iteration cap (`CODE_AGENT_MAX_ITERATIONS`,
-default 12), a no-progress detector (identical check results three times →
-escalate), and the framework's own 32-continuation-cycle ceiling. Completion
-requires green `run_checks`; the agent can also report an honest blocker
-instead of looping.
+The loop is bounded three ways: an iteration cap (`CODE_AGENT_MAX_ITERATIONS`;
+defaults 12 task-profile / 24 repo-profile), a no-progress detector (identical
+check results three times → escalate), and the framework's own
+32-continuation-cycle ceiling. Completion requires green `run_checks` **and** a
+fully verified task graph — and for repo jobs, git discipline (agent-branch
+commits, default branch untouched), enforced at `mark_task_complete`. The agent
+can also report an honest blocker instead of looping.
 
 ### What exists
 
 - `src/agents/coding-agent.ts` — the agent: Gorombo Connect `qwen4-35b-a3b-512k`
   custom provider, `local()` sandbox scoped to the workspace, sqlite sessions,
-  goal-loop enforcement via `useAgentFinish`
-- `src/tools/` — `run_checks` (deterministic recheck), `mark_task_complete` /
-  `report_blocked` (completion gate + honest exit), `web_search` (direct
-  DuckDuckGo, self-contained), `update_plan` (task-graph editor)
+  goal-loop enforcement via `useAgentFinish`, budget profiles (task/repo)
+- `src/tools/` — `run_checks` (deterministic recheck with **auto-discovery** +
+  per-workspace cache), `mark_task_complete` / `report_blocked` (completion
+  gate + honest exit; the gate enforces git discipline on repo jobs),
+  `web_search` (direct DuckDuckGo, self-contained), `update_plan`
+  (task-graph editor), `git_snapshot` (read-only git state),
+  `assemble_conventions_brief` (repo conventions from its own artifacts)
+- `src/tools/check-discovery.ts` — pure discovery module (package.json →
+  Makefile → CI workflows → runner configs), unit-tested
 - `src/skills/task-completion/` — the verified-completion checklist skill
 - `fixtures/practice-repo/` — a tiny repo with a deliberately failing test
   suite, for exercising the loop
 - `doc/` — research notes, approved specs, decision records (D1–D5)
-- `development-graph.json` / `.md`, `.development-graph/`,
+- `development-graph.json` / `.md`, `.development-graph/` (milestone 1–2 run,
+  closed), `.development-graph-stage3/` (stage-3 run),
   `specification-manifest.json`, `decisions.json` — lifecycle tracking
   (Graph Development skill; runtime via WSL)
 

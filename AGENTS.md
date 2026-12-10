@@ -1,6 +1,6 @@
 # AGENTS.md — flue-coding-agent (compaction/session handoff)
 
-Last updated: 2026-12-09 (end of spec phase). This file is the handoff brief for
+Last updated: 2026-12-10 (stage 3 delivered). This file is the handoff brief for
 any agent session working in this repo — read it first after compaction or a fresh
 start, then the docs it points to.
 
@@ -12,18 +12,26 @@ checks) → correct → recheck again **until done with evidence**, bounded so i
 never loop eternally. Staged: individual tasks first, full repo jobs as the end
 state. Public repo: https://github.com/dansasser/flue-coding-agent
 
-## Current state (2026-12-10, delivered)
+## Current state (2026-12-10, stage 3 delivered)
 
-- **Milestone 2 built + acceptance-tested + delivered**: task graph
-  (`update_plan` tool, pure validation in `src/tools/plan-validation.ts`, 11
-  unit tests), graph-aware completion gate, per-node attempt caps,
-  `initialData` briefing, no-checks honest-exit path, **direct DuckDuckGo
-  web_search** (owner correction 2026-12-10: standalone, not via the
-  coordinator). A1–A11 evidence in `doc/acceptance-evidence.md`; delivery
-  decisions recorded (A4 vacuous-accept, stage-3 git discipline confirmed).
-- **Lifecycle**: `implement`, `verify-delivery`, `finish` verified; run closed.
-- `.env` (gitignored): Connect key + coordinator URL + workspace var.
-  `data/flue.db` holds sessions + the record log (graph history).
+- **Stage 3 built + acceptance-tested**: check auto-discovery (pure module,
+  16 unit tests, per-workspace cache keyed on the package.json manifest
+  hash), repo-conventions brief (assembled from the repo's own artifacts,
+  recorded as evidence), git discipline (read-only `git_snapshot` +
+  completion-gate enforcement: agent-branch commits required, default branch
+  never committed to, nothing pushed), budget profiles (repo: 24/5/6,
+  auto-detected or `CODE_AGENT_PROFILE`). Gate run `m3-gate-1`: 4-node DAG on
+  a fresh minimatch clone, +7 convention-clean tests (449→456, independently
+  re-verified), commit `5328159` on `agent/readme-test-coverage`, main
+  untouched. Regression `m3-regression-1`: task-profile jobs unchanged.
+  A12–A15 evidence in `doc/acceptance-evidence.md`; `npm run test:validation`
+  → 36/36.
+- **Lifecycle**: stage-3 run (`.development-graph-stage3/`) — amendment 4
+  approved by Dan 2026-12-10 ("Approved", incl. budget numbers + gate shape);
+  `implement` → `verify-delivery` → `finish` being recorded. The milestone
+  1–2 run (`.development-graph/`, run_version 54) is closed and preserved.
+- `.env` (gitignored): Connect key + workspace var. `data/flue.db` holds
+  sessions + the record log (graph history).
 - npm scripts policy: esbuild approved; core-js-pure + protobufjs denied.
 - Graph tooling runs via **WSL** (needs Linux + Python 3.12; Ubuntu 24.04 has
   3.12.3). Skill root:
@@ -95,24 +103,14 @@ state. Public repo: https://github.com/dansasser/flue-coding-agent
 
 ## Next steps (in order)
 
-1. **Stage 3 — repo-level jobs (ENTERED 2026-12-10)**: governed by a NEW
-   lifecycle run in `.development-graph-stage3/` (the completed milestone
-   1–2 run stays in `.development-graph/`, run_version 54 — never overwrite
-   an existing event ledger; init refuses). Amendment 4 drafted across
-   product/architecture/acceptance specs (R13–R16, A12–A15); gate target
-   **minimatch v11** selected + verified green on this machine (449 tests,
-   exit 0). Pending: Dan's approval of amendment 4 (two flagged
-   recommendations: budget numbers 24/5/6, git-enforcement shape
-   `git_snapshot` + completion-gate), then walk the new run:
-   context → define/decisions → verify-specification-set → approve →
-   implement (auto-discovery first) → verify-delivery → finish.
+1. **Stage 4 — fleet/orchestration**: OUT OF SCOPE here, owner design (Dan:
+   "we'll decide later how they all orchestrate together"). The agent is
+   dispatch-ready via R12 (`initialData` briefing) when that stage comes.
 2. **Live budget-exhaustion test** (A7 residual): an adversarial task to watch
    the iteration cap escalate — optional, low priority.
-3. Fleet/orchestration integration — owner design, later stage (out of scope
-   here; the agent is dispatch-ready via R12).
-4. **Research agent** (parked 2026-12-10): better web search (optional
+3. **Research agent** (parked 2026-12-10): better web search (optional
    search-API backend via env var) belongs to a future research agent, not
-   this coding agent.
+   this coding agent. Direct DuckDuckGo stays as the zero-config default here.
 
 ## Pointers
 

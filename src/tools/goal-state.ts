@@ -2,6 +2,7 @@ import { defineTool } from '@flue/runtime';
 import * as v from 'valibot';
 import { allNodesVerified } from '../shared/types.ts';
 import type { GoalState, LastCheck, TaskGraph } from '../shared/types.ts';
+import { findDefaultBranch, readGitState } from './git-snapshot.ts';
 
 /** Mirrors Flue's persistent-state setter shape (not re-exported by @flue/runtime). */
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void;
@@ -22,13 +23,84 @@ export interface ReportBlockedSetters {
 	setGoal: StateSetter<GoalState>;
 }
 
+/** Tool-construction options for the completion gate (amendment 4). */
+export interface MarkTaskCompleteOptions {
+	/**
+	 * Repo-profile jobs are held to the git-discipline gate (R16): settlement
+	 * requires an agent/* branch with commits beyond the default branch, and
+	 * is refused on the default branch with uncommitted changes.
+	 */
+	repoProfile: boolean;
+}
+
+/** Refuse branch names containing shell metacharacters (they came from git
+ * branch output, but the gate interpolates them into an exec command). */
+const UNSAFE_BRANCH = /[\s;|&$`"'\\<>]/;
+
+/**
+ * The git-discipline gate (R16, repo-profile jobs only). Returns an error
+ * message when settlement must be refused, or null when the gate passes.
+ * Exported for unit tests (fake-sandbox coverage of every refusal path).
+ */
+export async function gitDisciplineRefusal(
+	sandbox: {
+		exec(
+			command: string,
+			options?: { signal?: AbortSignal },
+		): Promise<{ exitCode: number; stdout: string; stderr: string }>;
+	},
+	signal: AbortSignal | undefined,
+): Promise<string | null> {
+	const snap = await readGitState(sandbox, signal);
+	if (!snap.isRepo) {
+		return (
+			'Refused (git discipline): the workspace is not a git repository. ' +
+			'Repo-profile jobs require git — check the workspace, or this job was ' +
+			'dispatched with the wrong profile.'
+		);
+	}
+	const defaultRef = await findDefaultBranch(sandbox, signal);
+	const onDefault =
+		snap.branch !== null &&
+		(snap.branch === 'main' || snap.branch === 'master' || snap.branch === defaultRef);
+	if (onDefault && snap.dirtyFiles.length > 0) {
+		return (
+			`Refused (git discipline): you are on the default branch` +
+			`${snap.branch ? ` '${snap.branch}'` : ''} with ${snap.dirtyFiles.length} uncommitted ` +
+			'file(s). Create an agent branch (git checkout -b agent/<task-slug>), commit your ' +
+			'work there, then declare completion. The operator merges — you never commit on ' +
+			'the default branch.'
+		);
+	}
+	if (defaultRef === null) {
+		return (
+			'Refused (git discipline): cannot establish a default branch (no main/master and ' +
+			'no origin/HEAD). Ask the operator which branch is the baseline, or re-plan.'
+		);
+	}
+	for (const branch of snap.agentBranches) {
+		if (UNSAFE_BRANCH.test(branch)) continue;
+		const ahead = await sandbox.exec(`git rev-list --count ${defaultRef}..${branch}`, {
+			signal,
+		});
+		const count = Number.parseInt(ahead.stdout.trim(), 10);
+		if (ahead.exitCode === 0 && Number.isFinite(count) && count > 0) return null;
+	}
+	return (
+		`Refused (git discipline): no commits on an agent/* branch beyond '${defaultRef}'. ` +
+		`Create agent/<task-slug> from '${defaultRef}', commit your work there, then declare ` +
+		'completion.'
+	);
+}
+
 /**
  * Reads the latest durable value through the updater seam. The render-time
  * snapshot can be stale inside a long response; the updater always resolves
  * through the attempt's write buffer at call time. An identity updater is a
  * documented no-op write (deep-equal => no record), so this is a pure read.
+ * Exported for the other stage-3 tools (run_checks cache, conventions brief).
  */
-function readLatest<T>(setter: StateSetter<T>): T {
+export function readLatest<T>(setter: StateSetter<T>): T {
 	let latest: T | undefined;
 	setter((previous) => {
 		latest = previous;
@@ -42,11 +114,14 @@ function readLatest<T>(setter: StateSetter<T>): T {
  * run_checks passed. This is what makes "done" mean something — the model
  * cannot talk its way past failing or missing checks.
  */
-export function createMarkTaskCompleteTool(setters: MarkTaskCompleteSetters) {
+export function createMarkTaskCompleteTool(
+	setters: MarkTaskCompleteSetters,
+	options: MarkTaskCompleteOptions,
+) {
 	return defineTool({
 		name: 'mark_task_complete',
 		description:
-			"Record that the goal is met and the task is complete. Requires the most recent run_checks to have passed AND every task-graph node to be verified — the call is refused otherwise. Provide evidence: which files you changed, why the change satisfies the goal, and the check results. Call this only after the checks are green on the current state of the workspace.",
+			"Record that the goal is met and the task is complete. Requires the most recent run_checks to have passed AND every task-graph node to be verified — the call is refused otherwise. Repo jobs additionally require git discipline: commits on an agent/<task-slug> branch beyond the default branch, never uncommitted work on the default branch. Provide evidence: which files you changed, why the change satisfies the goal, and the check results. Call this only after the checks are green on the current state of the workspace.",
 		input: v.object({
 			evidence: v.pipe(
 				v.string(),
@@ -54,7 +129,8 @@ export function createMarkTaskCompleteTool(setters: MarkTaskCompleteSetters) {
 				v.maxLength(4000, 'Evidence must be at most 4000 characters.'),
 			),
 		}),
-		async run({ data }) {
+		harness: true,
+		async run({ data, harness, signal }) {
 			const lastCheck = readLatest<LastCheck>(setters.setLastCheck);
 			const goal = readLatest<GoalState>(setters.setGoal);
 			const graph = readLatest<TaskGraph>(setters.setTaskGraph);
@@ -82,6 +158,12 @@ export function createMarkTaskCompleteTool(setters: MarkTaskCompleteSetters) {
 				throw new Error(
 					'Refused: the most recent run_checks did not pass (or has never run). Run run_checks, fix any failures, and re-run until green before declaring completion.',
 				);
+			}
+			// Stage-3 gate (R16, repo-profile jobs): git discipline is checked
+			// deterministically against the workspace, not taken on trust.
+			if (options.repoProfile) {
+				const refusal = await gitDisciplineRefusal(harness.sandbox, signal);
+				if (refusal !== null) throw new Error(refusal);
 			}
 			setters.setGoal((previous) => ({
 				...previous,

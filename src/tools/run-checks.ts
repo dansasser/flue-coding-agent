@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { defineTool } from '@flue/runtime';
 import * as v from 'valibot';
-import type { CheckResult, CheckSpec, LastCheck } from '../shared/types.ts';
+import type { CheckResult, CheckSpec, DiscoveredCheckState, LastCheck } from '../shared/types.ts';
+import { discoverCheck, packageManifestHash } from './check-discovery.ts';
+import type { DiscoveryReader } from './check-discovery.ts';
+import { readLatest } from './goal-state.ts';
 
 /** Per-check wall-clock deadline. */
 const CHECK_TIMEOUT_MS = 120_000;
@@ -18,14 +21,23 @@ function bound(text: string, cap: number): string {
 
 /**
  * Loads the repository's check configuration from the workspace:
- * `agent-checks.json` takes precedence; otherwise a package.json `test`
- * script becomes a single `test` check run via `npm test`.
- * Returns null when no checks are configured.
+ * `agent-checks.json` takes precedence; otherwise the check command is
+ * AUTO-DISCOVERED (amendment 4, R13): package.json test script → Makefile →
+ * CI workflows → jest/vitest/mocha configs. Discovery is cached per
+ * workspace in durable state and re-run only when the cache is empty or the
+ * package.json manifest changed. Returns null when nothing is configured or
+ * discoverable.
  */
-async function loadChecks(sandbox: {
-	exists(path: string): Promise<boolean>;
-	readFile(path: string): Promise<string>;
-}): Promise<CheckSpec[] | null> {
+interface LoadResult {
+	specs: CheckSpec[] | null;
+	/** Provenance of a discovered command (null for explicit agent-checks.json). */
+	discovered: { command: string; source: string } | null;
+}
+
+async function loadChecks(
+	sandbox: DiscoveryReader,
+	setDiscoveredCheck: (value: DiscoveredCheckState | ((previous: DiscoveredCheckState) => DiscoveredCheckState)) => void,
+): Promise<LoadResult> {
 	if (await sandbox.exists('agent-checks.json')) {
 		let parsed: unknown;
 		try {
@@ -46,21 +58,39 @@ async function loadChecks(sandbox: {
 		) {
 			throw new Error('agent-checks.json must contain a non-empty "checks" array of {name, command}.');
 		}
-		return checks as CheckSpec[];
+		return { specs: checks as CheckSpec[], discovered: null };
 	}
+
+	// Auto-discovery with the per-workspace cache (amendment 4, R13):
+	// re-discover only when the cache is empty or the manifest changed.
+	const cached = readLatest(setDiscoveredCheck);
+	let currentHash = '';
 	if (await sandbox.exists('package.json')) {
-		let pkg: { scripts?: Record<string, string> };
 		try {
-			pkg = JSON.parse(await sandbox.readFile('package.json'));
+			currentHash = packageManifestHash(await sandbox.readFile('package.json'));
 		} catch {
-			pkg = {};
-		}
-		const testScript = pkg.scripts?.test;
-		if (testScript && !testScript.includes('no test specified')) {
-			return [{ name: 'test', command: 'npm test' }];
+			currentHash = '';
 		}
 	}
-	return null;
+	if (cached.command !== '' && cached.manifestHash === currentHash) {
+		return {
+			specs: [{ name: 'test', command: cached.command }],
+			discovered: { command: cached.command, source: cached.source },
+		};
+	}
+	const fresh = await discoverCheck(sandbox);
+	if (fresh) {
+		setDiscoveredCheck({
+			command: fresh.command,
+			source: fresh.source,
+			manifestHash: fresh.manifestHash,
+		});
+		return {
+			specs: [{ name: 'test', command: fresh.command }],
+			discovered: { command: fresh.command, source: fresh.source },
+		};
+	}
+	return { specs: null, discovered: null };
 }
 
 /** Mirrors Flue's persistent-state setter shape (not re-exported by @flue/runtime). */
@@ -68,12 +98,13 @@ type StateSetter<T> = (value: T | ((previous: T) => T)) => void;
 
 export interface RunChecksSetters {
 	setLastCheck: StateSetter<LastCheck>;
+	setDiscoveredCheck: StateSetter<DiscoveredCheckState>;
 }
 
 /**
- * The deterministic recheck mechanism: runs the repository's configured
- * checks, records the outcome in durable state (for the goal loop and the
- * no-progress detector), and returns bounded output to the model.
+ * The deterministic recheck mechanism: runs the repository's configured or
+ * auto-discovered checks, records the outcome in durable state (for the goal
+ * loop and the no-progress detector), and returns bounded output to the model.
  *
  * Success is reported tersely; failures verbosely, so the model can react.
  */
@@ -81,13 +112,13 @@ export function createRunChecksTool(setters: RunChecksSetters) {
 	return defineTool({
 		name: 'run_checks',
 		description:
-			"Run the target repository's configured project checks (from agent-checks.json, or the package.json test script) and report pass/fail. Call this after every meaningful change to verify the workspace is healthy. Completion cannot be declared while checks fail or have never run. Returns each check's name, exit code, and bounded output.",
+			"Run the target repository's project checks — from agent-checks.json, or auto-discovered (package.json test script → Makefile → CI workflows → jest/vitest/mocha configs) — and report pass/fail. The output includes what was discovered and where. Call this after every meaningful change to verify the workspace is healthy. Completion cannot be declared while checks fail or have never run. Returns each check's name, exit code, and bounded output.",
 		input: v.object({}),
 		harness: true,
 		timeoutMs: CHECK_TIMEOUT_MS * 4,
 		async run({ harness, signal }) {
 			const sandbox = harness.sandbox;
-			const specs = await loadChecks(sandbox);
+			const { specs, discovered } = await loadChecks(sandbox, setters.setDiscoveredCheck);
 			if (specs === null) {
 				// Record the no-checks outcome so the goal loop can recognize
 				// it (completion can never be evidenced here; the loop should
@@ -101,7 +132,7 @@ export function createRunChecksTool(setters: RunChecksSetters) {
 							name: 'configuration',
 							exitCode: -1,
 							output:
-								'No checks are configured for this repository.',
+								'No checks are configured or discoverable for this repository.',
 						},
 					],
 				};
@@ -111,7 +142,7 @@ export function createRunChecksTool(setters: RunChecksSetters) {
 						passed: false,
 						configured: false,
 						message:
-							'No checks are configured for this repository. Add agent-checks.json ({"checks":[{"name":"...","command":"..."}]}) or a package.json test script. Completion cannot be evidenced without checks.',
+							'No checks are configured or discoverable for this repository (searched: agent-checks.json, package.json test script, Makefile, .github/workflows, jest/vitest/mocha configs). Add agent-checks.json ({"checks":[{"name":"...","command":"..."}]}) or a package.json test script. Completion cannot be evidenced without checks.',
 					},
 				};
 			}
@@ -145,6 +176,7 @@ export function createRunChecksTool(setters: RunChecksSetters) {
 					passed,
 					configured: true,
 					signature,
+					discovered,
 					checks: results.map(({ name, exitCode, output }) => ({ name, exitCode, output })),
 				},
 			};

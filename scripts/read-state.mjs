@@ -21,7 +21,8 @@ for (const row of rows) {
   }
   for (const rec of records) {
     const text = JSON.stringify(rec);
-    if (!text.includes('taskGraph') && !text.includes('"goal"') && !text.includes('lastCheck')) continue;
+    if (!text.includes('taskGraph') && !text.includes('"goal"') && !text.includes('lastCheck')
+      && !text.includes('discoveredCheck') && !text.includes('conventionsBrief')) continue;
     // State writes appear as records with a name/value pair; scan generically.
     const scan = (obj) => {
       if (!obj || typeof obj !== 'object') return;

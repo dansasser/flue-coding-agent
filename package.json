@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node dist/server.mjs",
     "check:types": "tsc --noEmit",
-    "test:validation": "node --test scripts/",
+    "test:validation": "node --test scripts/test-plan-validation.ts scripts/test-check-discovery.ts scripts/test-git-gate.ts",
     "agent": "flue run src/agents/coding-agent.ts"
   },
   "dependencies": {

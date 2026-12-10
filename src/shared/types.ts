@@ -91,3 +91,31 @@ export function deriveReady(graph: TaskGraph): string[] {
 export function allNodesVerified(graph: TaskGraph): boolean {
 	return graph.nodes.length > 0 && graph.nodes.every((n) => n.status === 'verified');
 }
+
+// ---------------------------------------------------------------------------
+// Stage 3 (amendment 4): check auto-discovery cache + conventions brief.
+// Both are persistent-state values; "never ran" is an explicit sentinel
+// (state values are JSON and cannot be undefined/unset).
+// ---------------------------------------------------------------------------
+
+/** Discovery cache, keyed 'discoveredCheck'. command '' => nothing yet. */
+export interface DiscoveredCheckState {
+	/** The discovered check command (e.g. "npm test"); '' when none/unknown. */
+	command: string;
+	/** Human-readable provenance (e.g. "package.json scripts.test → npm test"). */
+	source: string;
+	/** sha256 prefix of package.json at discovery time ('' when absent). */
+	manifestHash: string;
+}
+
+export const NO_DISCOVERY: DiscoveredCheckState = { command: '', source: '', manifestHash: '' };
+
+/** Conventions brief, keyed 'conventionsBrief' (R14). */
+export interface ConventionsBriefState {
+	assembled: boolean;
+	/** The bounded brief text recorded at assembly time. */
+	text: string;
+	at: string;
+}
+
+export const NO_BRIEF: ConventionsBriefState = { assembled: false, text: '', at: '' };

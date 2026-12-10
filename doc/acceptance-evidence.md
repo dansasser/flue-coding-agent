@@ -20,6 +20,27 @@ queries (`scripts/read-state.mjs`, `scripts/read-settlements.mjs`,
 | A10 — Session continuation | **PASS** | Run `m2-continuation-2`: after the kill (A3), the continuation submission resumed the same conversation — graph state (revision 1 at kill) carried forward to completion (revision 3, both nodes verified); `goal.phase: done`; no re-planning from scratch. |
 | A11 — Structured briefing | **PASS** | Run `m2-briefing-1`: `--data` briefing `{goal, workspace}` adopted — agent worked the briefed workspace (files changed there, not in the env default) and the briefed goal (tests untouched). Negative: `maxIterations: 0` rejected at creation ("Expected >=1 but received 0"). |
 
+## Stage 3 acceptance (amendment 4, 2026-12-10)
+
+Gate target: **minimatch v11.0.12** (isaacs, MIT) — selected and verified green
+on the operator's machine before the stage began (449 tests, exit 0). Selection
+rationale + rejected candidates: product-spec amendment 4. Governed by the
+stage-3 lifecycle run (`.development-graph-stage3/`).
+
+| ID | Criterion | Result | Evidence |
+|----|-----------|--------|----------|
+| A12 — Check auto-discovery | PASS | Run `m3-discovery-1` + `m3-gate-1`: fresh minimatch clones with NO manual check configuration; `run_checks` auto-discovered `npm test` (source: `package.json scripts.test → npm test`), recorded in durable state (`discoveredCheck` cache with manifest hash) and in the agent's deliverable. Unit: `scripts/test-check-discovery.ts` (16/16) — precedence (package.json → Makefile → CI workflows → jest/vitest/mocha), package-manager detection (pnpm/yarn/bun via lockfiles), placeholder-script rejection, malformed-manifest fallthrough, manifest-hash stability. Negative path: `no-checks-repo`-style empty repo → null → honest no-checks route (unchanged from stage 2). |
+| A13 — Repo-conventions brief | PASS | Run `m3-gate-1`: `assemble_conventions_brief` assembled a 4,060-char brief from minimatch's own artifacts (README, `.prettierrc.json`, `.oxlintrc.json`, tsconfig, git log) and recorded it in durable state (`conventionsBrief`). The agent followed it: new test file used `ubqtest` imports, kebab-case naming, prettier-clean (no-semi/single-quote) style, and passed `oxlint` + `prettier --check` per the run transcript. Idempotency: re-calls return the recorded brief. |
+| A14 — Git discipline | PASS (live + unit) | Live positive: both stage-3 runs committed exclusively on `agent/*` branches (`agent/discovery-notes` @ `2703af2`; `agent/readme-test-coverage` @ `5328159`); `main` untouched at `f3eda4b` in both workspaces (verified externally with Windows git: `rev-parse`, `log main..HEAD`, `diff --name-only`, clean trees, nothing pushed). The completion gate ran on every settlement (repo profile auto-detected via `.git` + package manifest). Unit negative: `scripts/test-git-gate.ts` (9/9) — not-a-repo, default-branch-with-dirty, no-agent-branch-commits, zero-ahead agent branch, metacharacter branch names skipped (not executed), no-establishable-default-branch, origin/HEAD default branch, master-default cases. |
+| A15 — Stage-3 gate run | PASS | Run `m3-gate-1`: multi-node repo job (4-node DAG: orient → branch → write-tests → verify, all verified with evidence, revision 4) on a fresh minimatch clone. Added `test/readme-behaviors.ts` (7 tests covering documented README behaviors, each verified empirically before being written; no existing source/test modified). Test count increase confirmed as instructed: baseline 449 → 456. **Independently re-verified by the operator's agent after the run**: `npm test` → "pass: 456 tests", exit 0. Settlement evidence in durable state; committed state clean (the post-run `.tshy/*.json` churn is tshy build-artifact regeneration, present in the upstream repo's own workflow — noted, not an agent defect). |
+| Regression (A1–A11) | PASS | Run `m3-regression-1`: task-profile job on the practice-repo fixture completed end-to-end (fixed the `add` bug, 4/4 tests green) with stage-2 behavior intact — no git-gate interference (task profile: no `.git` in workspace), no brief nudge, old caps (12/3/4). `npm run test:validation` → 36/36 (11 plan + 16 discovery + 9 git gate). |
+
+Stage-3 additions observed working in the live runs: repo-profile budget caps
+(24/5/6) auto-selected; `git_snapshot` orientation tool used at job start;
+completion-gate git enforcement wired into `mark_task_complete` (harness);
+conventions-brief nudge branch in the goal loop; discovery cache keyed on the
+package.json manifest hash.
+
 ## Residual gaps (honest list — updated 2026-12-10)
 
 1. A7 budget-exhaustion path not live-tested (code + framework backstop only).
@@ -40,8 +61,13 @@ queries (`scripts/read-state.mjs`, `scripts/read-settlements.mjs`,
 
 ## Tooling added for this evidence
 
-- `scripts/read-state.mjs <path>` — latest persistent-state values per conversation.
+- `scripts/read-state.mjs <path>` — latest persistent-state values per conversation (now includes `discoveredCheck` + `conventionsBrief`).
 - `scripts/read-settlements.mjs <path>` — submission settlements/recovery records.
 - `scripts/read-tool-errors.mjs <path>` — failed tool outcomes with error text.
 - `scripts/flue-run-file.mjs <id> <data-file> <msg-file>` — PS-5.1-proof runner.
-- `scripts/test-plan-validation.ts` — `npm run test:validation` (11 tests).
+- `scripts/test-plan-validation.ts` — task-graph rules (11 tests).
+- `scripts/test-check-discovery.ts` — check auto-discovery precedence + cache key (16 tests, stage 3).
+- `scripts/test-git-gate.ts` — git-discipline gate refusal paths via fake sandbox (9 tests, stage 3).
+- `npm run test:validation` runs all three (36 tests). Fixed 2026-12-10: the
+  directory form (`node --test scripts/`) fails on Windows/Node 26 — the
+  script now lists the files explicitly (cross-platform).
