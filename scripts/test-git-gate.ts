@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gitDisciplineRefusal } from '../src/tools/goal-state.ts';
+import { gitDisciplineRefusal, settlementChurnWarning } from '../src/tools/goal-state.ts';
 
 /**
  * A14 negative tests (amendment 4): the git-discipline gate's refusal paths,
@@ -185,4 +185,35 @@ test('master default branch with dirty main -> refused', async () => {
 	);
 	assert.ok(refusal);
 	assert.match(refusal, /default branch/);
+});
+
+// --- settlement churn warning (2026-12-10): warn, never refuse ------------
+
+test('churn warning: dirty tracked files are surfaced, untracked excluded', async () => {
+	const warning = await settlementChurnWarning(
+		fakeSandbox({
+			branch: 'agent/feature',
+			dirty: [' M .tshy/main.d.ts.map', '?? scratch.txt'],
+		}),
+		undefined,
+	);
+	assert.match(warning, /1 tracked file\(s\) are dirty/);
+	assert.match(warning, /\.tshy\/main\.d\.ts\.map/);
+	assert.ok(!warning.includes('scratch.txt'), 'untracked files are excluded');
+});
+
+test('churn warning: clean tree -> empty warning', async () => {
+	const warning = await settlementChurnWarning(
+		fakeSandbox({ branch: 'agent/feature', dirty: [] }),
+		undefined,
+	);
+	assert.equal(warning, '');
+});
+
+test('churn warning: only untracked files -> empty warning', async () => {
+	const warning = await settlementChurnWarning(
+		fakeSandbox({ branch: 'agent/feature', dirty: ['?? scratch.txt'] }),
+		undefined,
+	);
+	assert.equal(warning, '');
 });

@@ -18,8 +18,22 @@ customer-facing product and is not tied to any droplet or deployment model. The
 Gorombo per-customer droplet model is about Ollie; do not conflate the two in
 docs, comments, or answers.
 
-## Current state (2026-12-10, stage 3 delivered + confinement guard)
+## Current state (2026-12-10, stage 3 + hardening + loose ends closed)
 
+- **HTTP operator auth (D5 consequence, 2026-12-10):** bearer-token middleware
+  (`src/shared/http-auth.ts`) on the whole HTTP surface; timing-safe compare;
+  fails closed (503) when `CODE_AGENT_HTTP_TOKEN` is unset. Token lives in
+  `.env` (placeholder in `.env.example`); live-verified 401/401/pass against
+  the real dev server. Env plumbing: `src/shared/load-env.ts` (dotenv
+  semantics) at app-module scope — vite alone doesn't put `.env` into
+  `process.env` for the app.
+- **Settlement churn fix (2026-12-10):** `settlementChurnWarning` surfaces
+  dirty tracked files (build churn) to the operator at repo-job settlement —
+  warning, never refusal; plus a "never commit build churn" working-agreement
+  rule. A7 residual (`a7-cap-1`): impossible task settled via honest
+  `report_blocked` — no loop, no false completion; the budget-exhaustion
+  branch itself remains not-live-fired (optional follow-up).
+  `test:validation` now **56/56**.
 - **Workspace-confinement guard (2026-12-10, owner-directed hardening)**: no
   third-party adapter — `local()` stays, wrapped in first-party
   `src/shared/guarded-sandbox.ts`. Empirical probe proved vanilla `local()` does
@@ -55,8 +69,9 @@ docs, comments, or answers.
   approved by Dan 2026-12-10 ("Approved", incl. budget numbers + gate shape);
   `implement` → `verify-delivery` → `finish` being recorded. The milestone
   1–2 run (`.development-graph/`, run_version 54) is closed and preserved.
-- `.env` (gitignored): Connect key + workspace var. `data/flue.db` holds
-  sessions + the record log (graph history).
+- `.env` (gitignored): Connect key + HTTP auth token (`CODE_AGENT_HTTP_TOKEN`)
+  + workspace var. `.env.example` documents all vars (placeholders only).
+  `data/flue.db` holds sessions + the record log (graph history).
 - npm scripts policy: esbuild approved; core-js-pure + protobufjs denied.
 - Graph tooling runs via **WSL** (needs Linux + Python 3.12; Ubuntu 24.04 has
   3.12.3). Skill root:
@@ -148,8 +163,10 @@ docs, comments, or answers.
 1. **Stage 4 — fleet/orchestration**: OUT OF SCOPE here, owner design (Dan:
    "we'll decide later how they all orchestrate together"). The agent is
    dispatch-ready via R12 (`initialData` briefing) when that stage comes.
-2. **Live budget-exhaustion test** (A7 residual): an adversarial task to watch
-   the iteration cap escalate — optional, low priority.
+2. **Budget-exhaustion branch live-fire (A7 residual, optional)**: the
+   honest-escalation branch is evidenced (`a7-cap-1`); forcing the cap branch
+   specifically needs a fixture the model can't honestly escape (e.g. a
+   confusing-but-plausibly-fixable check failure) — low priority.
 3. **Research agent** (parked 2026-12-10): better web search (optional
    search-API backend via env var) belongs to a future research agent, not
    this coding agent. Direct DuckDuckGo stays as the zero-config default here.

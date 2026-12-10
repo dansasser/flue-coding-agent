@@ -49,10 +49,27 @@ Owner amendments recorded 2026-12-09 (post-approval):
 
 ```sh
 # 1. Configure: copy .env.example to .env and fill in your keys (never commit .env)
+#    Required: GOROMBO_CONNECT_API_KEY, CODE_AGENT_HTTP_TOKEN (any long random
+#    string — it is the HTTP surface's operator auth token).
 # 2. Point the agent at a target repo (CODE_AGENT_WORKSPACE in .env), e.g.:
 #      copy the fixtures/practice-repo folder somewhere, or set the var to it
 # 3. Run a task from the CLI (conversation state persists in data/flue.db):
 node_modules\.bin\flue run src/agents/coding-agent.ts --id my-task-1 -m "The tests are failing; the tests are correct — fix the implementation."
+```
+
+### Drive it over HTTP
+
+The HTTP surface requires operator auth (D5): every request must carry
+`Authorization: Bearer <CODE_AGENT_HTTP_TOKEN>`. Without a token configured the
+server fails closed (503); wrong/missing tokens get 401.
+
+```sh
+npm run dev   # vite dev server (loads .env)
+
+curl -X POST http://localhost:5173/agents/coding/my-task-1 \
+  -H 'content-type: application/json' \
+  -H "Authorization: Bearer $CODE_AGENT_HTTP_TOKEN" \
+  -d '{"kind":"user","body":"Fix the failing test in this repo."}'
 ```
 
 The loop is bounded three ways: an iteration cap (`CODE_AGENT_MAX_ITERATIONS`;
