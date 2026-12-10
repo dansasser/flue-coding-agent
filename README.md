@@ -10,6 +10,11 @@ Give it a goal; it plans, works a task graph, rechecks with real commands, and
 proves completion with evidence — or reports blocked honestly. It never claims
 "done" without a green check to show for it.
 
+![A real run: goal in, evidence out](assets/demo.gif)
+
+*A real run, unedited: the agent plans, implements, and verifies until the
+test suite is green — then commits on its own branch and stops.*
+
 ```text
   goal ──► update_plan ──► task graph (DAG of evidence-gated nodes)
                 │
@@ -55,22 +60,26 @@ npm install
 cp .env.example .env    # then fill in your keys (never commit .env)
 ```
 
-Run it on a project:
+Run it on a project (the goal goes in the message; the workspace via `--data`):
 
 ```bash
-npm run agent -- --goal "Fix the failing test in src/widget.ts" --workspace ./my-project
+npm run agent -- -m "Fix the failing test in src/widget.ts" --data '{"workspace":"./my-project"}'
 ```
 
-Or drive it over HTTP (the dev server runs on port 5173):
+Or drive it over HTTP (the dev server runs on port 5173; the last path segment
+is a conversation id you choose — reuse it to continue the same conversation):
 
 ```bash
 npm run dev   # serves the HTTP surface alongside the UI
 
-curl -X POST http://localhost:5173/agents/coding \
+curl -X POST http://localhost:5173/agents/coding/my-task-1 \
   -H "Authorization: Bearer $CODE_AGENT_HTTP_TOKEN" \
   -H "content-type: application/json" \
-  -d '{"goal": "Add a passing unit test for src/widget.ts", "workspace": "./my-project"}'
+  -d '{"kind":"user","body":"Fix the failing test in src/widget.ts"}'
 ```
+
+The target workspace for HTTP runs is `CODE_AGENT_WORKSPACE` (default
+`workspaces/default` under the repo).
 
 The HTTP surface **fails closed**: with no `CODE_AGENT_HTTP_TOKEN` configured
 it answers 503 before routing; requests without a matching bearer token get
