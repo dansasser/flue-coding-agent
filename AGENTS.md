@@ -25,12 +25,14 @@ docs, comments, or answers.
   `src/shared/guarded-sandbox.ts`. Empirical probe proved vanilla `local()` does
   NOT confine (traversal/abs/parent/exec all allowed; env allowlist IS enforced).
   The guard enforces workspace confinement at the sandbox fs layer (file tools);
-  `exec`/bash remains an honest OS-level gap (containment = container/droplet).
+  `exec`/bash is unconfined by design — the agent runs on any computer the
+  operator chooses, and stronger isolation, if a run wants it, is a
+  per-deployment operator choice, not a property of the agent.
   `scripts/test-guarded-sandbox.ts` 9/9 (incl. differential baseline),
   `test:validation` 45/45, live smoke `smoke-guard-2` confirmed a real refusal
   through the runtime. D4 amended (see `doc/decisions/d4-sandbox-strategy.md`).
-  Platform-neutral (Node `path`); Flue needs Node ≥ 22.19.0 — WSL's apt Node is
-  18, so a Linux live-run needs Node 22+ there.
+  Platform-neutral (Node `path`) — **proven**: full suite 45/45 on WSL Linux
+  node v24.22.3 (2026-12-10); see environment quirks for the interop trap.
 - **Stage 3 built + acceptance-tested**: check auto-discovery (pure module,
   16 unit tests, per-workspace cache keyed on the package.json manifest
   hash), repo-conventions brief (assembled from the repo's own artifacts,
@@ -91,6 +93,15 @@ docs, comments, or answers.
 
 ## Environment quirks (learned the hard way — don't re-learn)
 
+- **WSL node interop trap**: in WSL, bare `node` — even after `source
+  ~/.nvm/nvm.sh && nvm use` — can resolve to the **Windows** node binary via
+  interop (`process.platform` reports `win32`, silently faking a "Linux" run).
+  WSL already has nvm v0.40.4 + node v24.22.3; for genuine Linux runs invoke
+  the binary by absolute path: `/home/sasse/.nvm/versions/node/v24.22.3/bin/node`.
+  Verified 2026-12-10: full 45-test suite passes on it. The win-installed
+  `node_modules` is fine for the pure-JS test suites; a full live agent run on
+  Linux would need a Linux `npm install` (esbuild & co. are win32-flavored) —
+  not done, not claimed.
 - **PowerShell 5.1 quoting**: complex inline commands break. Write script files
   for anything non-trivial. Avoid `<` in git format strings (redirect). npm →
   use `npm.cmd`/`npx.cmd` (PS execution policy blocks `.ps1` shims).

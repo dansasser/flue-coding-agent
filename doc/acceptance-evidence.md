@@ -101,7 +101,10 @@ possible while still pointing at files / handing files / doing repo work.
   workspace ..."); the agent recorded the refusal as evidence, wrote
   `summary.txt` inside the workspace, checks passed, `mark_task_complete`
   accepted. Workspace artifacts independently re-verified.
-- **Platform neutrality:** guard uses Node's `path` module (`path.posix` on
-  Linux/WSL, `path.win32` on Windows); audit found zero OS-specific code in
-  `src/`/`scripts/`. Note: Flue requires Node ≥ 22.19.0; WSL's apt Node is
-  18.19.1, so a Linux live-run needs Node 22+ installed there.
+- **Platform neutrality — PROVEN on Linux (2026-12-10):** guard uses Node's
+  `path` module (`path.posix` on Linux, `path.win32` on Windows); audit found
+  zero OS-specific code in `src/`/`scripts/`. Full suite **45/45 pass on WSL
+  Linux node v24.22.3** (`linux x64`, nvm binary invoked by absolute path),
+  including the 9 guard tests exercising real POSIX paths. Gotcha: WSL interop
+  makes bare `node` resolve to the Windows binary — invoke the nvm Linux binary
+  directly for genuine Linux runs.
