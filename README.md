@@ -76,7 +76,7 @@ The HTTP surface **fails closed**: with no `CODE_AGENT_HTTP_TOKEN` configured
 it answers 503 before routing; requests without a matching bearer token get
 401.
 
-## Security posture (honest version)
+## Security model
 
 **Enforced:** the workspace-confinement guard (file tools cannot escape the
 target workspace), fail-closed HTTP auth, an allowlist for environment
