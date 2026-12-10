@@ -108,3 +108,13 @@ possible while still pointing at files / handing files / doing repo work.
   including the 9 guard tests exercising real POSIX paths. Gotcha: WSL interop
   makes bare `node` resolve to the Windows binary — invoke the nvm Linux binary
   directly for genuine Linux runs.
+- **Linux live agent run proven (`wsl-smoke-1`, 2026-12-10):** full agent run
+  inside WSL (node v24.22.3, linux x64) against a clean clone with Linux
+  dependencies. The confinement probe — reading `/etc/passwd` — was refused with
+  the guard's exact message; the agent then completed the file job (summary.txt
+  content verified operator-side), checks green, all nodes verified, completion
+  accepted. It also honored repo conventions unaided: created the audit branch
+  `agent/workspace-guard-smoke`, refused to force-add gitignored workspace
+  files, main untouched. WSL networking note: the `.env` LAN endpoint override
+  is unreachable from WSL's NAT; the run used the default public base URL
+  (quirk recorded in AGENTS.md environment quirks).

@@ -31,8 +31,14 @@ docs, comments, or answers.
   `scripts/test-guarded-sandbox.ts` 9/9 (incl. differential baseline),
   `test:validation` 45/45, live smoke `smoke-guard-2` confirmed a real refusal
   through the runtime. D4 amended (see `doc/decisions/d4-sandbox-strategy.md`).
-  Platform-neutral (Node `path`) — **proven**: full suite 45/45 on WSL Linux
-  node v24.22.3 (2026-12-10); see environment quirks for the interop trap.
+  Platform-neutral (Node `path`) — **proven on Linux**: full suite 45/45 AND a
+  full live agent run (`wsl-smoke-1`) on WSL node v24.22.3 (2026-12-10) — the
+  `/etc/passwd` probe was refused by the guard, completion accepted. See
+  environment quirks for the interop trap + NAT/endpoint notes.
+- **Linux run environment (WSL):** `~/flue-linux` — clone of main + Linux
+  `npm install` + nvm node v24.22.3, set up 2026-12-10 for live Linux runs.
+  Refresh with `git pull && npm install` when main moves; its `.env` must not
+  carry the `GOROMBO_CONNECT_BASE_URL` LAN override (WSL NAT can't route it).
 - **Stage 3 built + acceptance-tested**: check auto-discovery (pure module,
   16 unit tests, per-workspace cache keyed on the package.json manifest
   hash), repo-conventions brief (assembled from the repo's own artifacts,
@@ -93,6 +99,14 @@ docs, comments, or answers.
 
 ## Environment quirks (learned the hard way — don't re-learn)
 
+- **WSL NAT vs the `.env` LAN endpoint override**: `.env` sets
+  `GOROMBO_CONNECT_BASE_URL` to a direct LAN address:port. That address is NOT
+  reachable from WSL's NAT network (connect times out; the host doesn't even
+  answer ping from WSL), while the default public base URL
+  (`connect.gorombo.com`, config.ts fallback) IS reachable from WSL. For any
+  WSL/Linux run, strip the `GOROMBO_CONNECT_BASE_URL` override from the run
+  clone's `.env` and let config.ts use the public default. (Windows runs keep
+  the LAN override — it works there.) Verified 2026-12-10.
 - **WSL node interop trap**: in WSL, bare `node` — even after `source
   ~/.nvm/nvm.sh && nvm use` — can resolve to the **Windows** node binary via
   interop (`process.platform` reports `win32`, silently faking a "Linux" run).
