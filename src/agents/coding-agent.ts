@@ -12,6 +12,7 @@ import {
 	useTool,
 } from '@flue/runtime';
 import { local } from '@flue/runtime/node';
+import { guardSandboxFactory } from '../shared/guarded-sandbox.ts';
 import * as v from 'valibot';
 import { loadConfig } from '../shared/config.ts';
 import { deriveReady } from '../shared/types.ts';
@@ -114,9 +115,13 @@ export function CodingAgent() {
 	const workspace = briefing?.workspace?.trim() || config.workspace;
 
 	useModel('gorombo-connect/qwen4-35b-a3b-512k');
-	// D4: local() sandbox scoped to the target repo. Trusted host only —
-	// this is a workspace scope, not a security isolation boundary.
-	useSandbox(local({ cwd: workspace }));
+	// D4 (amended 2026-12-10): local() sandbox scoped to the target repo,
+	// wrapped in a first-party workspace-confinement guard. The guard enforces
+	// at the sandbox fs layer that file tools cannot read/write outside the
+	// workspace (vanilla local() does not — verified empirically; see
+	// src/shared/guarded-sandbox.ts). exec remains a documented OS-level gap:
+	// real containment is a container/droplet (the Gorombo deployment model).
+	useSandbox(guardSandboxFactory(local({ cwd: workspace })));
 
 	const [goal, setGoal] = usePersistentState<GoalState>('goal', INITIAL_GOAL);
 	// Never-ran checks are an explicit sentinel, not undefined: state values
@@ -350,7 +355,7 @@ export function CodingAgent() {
 		briefedGoal
 			? `You are a coding agent. Your workspace is the target repository at ${workspace}. The briefed goal: ${briefedGoal}`
 			: `You are a coding agent. Your workspace is the target repository at ${workspace}. The user's message states the goal.`,
-		'Everything you do happens inside the workspace; never touch files outside it.',
+		'Everything you do happens inside the workspace; never touch files outside it. File-tool access outside the workspace is refused by the runtime, not just by this instruction.',
 		'',
 		'## Working agreement',
 		'1. **Plan first**: call update_plan with the task graph — nodes, dependencies, one node minimum (trivial tasks: one node).',
@@ -363,7 +368,7 @@ export function CodingAgent() {
 		'',
 		'## Hard rules',
 		'- Never declare completion without a verified task graph AND green checks. mark_task_complete refuses otherwise.',
-		'- Keep every change inside the workspace. Git is the audit trail.',
+		'- Keep every change inside the workspace. File tools enforce this at runtime (paths outside the workspace are refused); shell commands are NOT confined — treat that as a trust boundary and never use the shell to reach outside the workspace either. Git is the audit trail.',
 		'- Git discipline (repo jobs): every commit lands on an agent/<task-slug> branch; never commit to, merge, or push the default branch — the operator merges. mark_task_complete refuses settlement otherwise.',
 		'- Follow the conventions brief: the repo\'s own conventions (formatting, lint, layout, commit style) win over generic defaults.',
 		'- web_search is for public facts only (library versions, docs, current events). Never put private file contents, credentials, or anything secret from this repository into a search query. Cite only URLs the search actually returned.',

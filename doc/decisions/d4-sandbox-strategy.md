@@ -42,3 +42,28 @@ working directory.
 
 - First workload that is untrusted, multi-tenant, or touches production systems
   beyond the operator's own repos → evaluate a remote adapter or container-per-session.
+
+## Amendment (2026-12-10) — first-party confinement guard
+
+- **Owner direction (Dan, 2026-12-10):** no third-party sandbox adapter; keep
+  `local()`; "make sure that we keep it as secure as we can" while still pointing
+  at files / handing files / doing repo work.
+- **What changed:** `local()` remains the sandbox. A first-party wrapper,
+  `src/shared/guarded-sandbox.ts`, now enforces **workspace confinement at the
+  sandbox fs layer** — every path-taking op (`readFile`/`writeFile`/`stat`/
+  `readdir`/`exists`/`mkdir`/`rm`) resolves against the workspace root and is
+  refused on escape. Wired via `guardSandboxFactory(local({ cwd: workspace }))`.
+- **Why:** empirical probe (2026-12-10, Flue 2.3.1) confirmed vanilla `local()`
+  does **not** confine — traversal, absolute-outside, parent listing, and exec
+  escapes are all allowed; `cwd` is a default, not a boundary. The env allowlist,
+  by contrast, **is** enforced (API keys never reach the model shell). The guard
+  closes the fs gap without adding a provider dependency.
+- **Honest residual gap (unchanged):** `exec`/`bash` is arbitrary-command by
+  design and passes through unguarded — command-string inspection would be
+  fragile false security. Real containment remains OS-level: trusted host,
+  container, or dedicated droplet (the Gorombo deployment model). This amendment
+  tightens file-tool confinement; it does **not** turn `local()` into an isolation
+  boundary. The revisit trigger above still stands.
+- **Platform note:** the guard uses Node's `path` module, so it is
+  `path.posix` on Linux/WSL and `path.win32` on Windows — identical enforcement
+  semantics, no Windows-specific code. Covered by `scripts/test-guarded-sandbox.ts`.

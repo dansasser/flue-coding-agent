@@ -80,6 +80,23 @@ Runtime-enforced limits (Agent Behavior reference):
   - Model shell gets only an allowlist of env vars (PATH, HOME, …); **API keys/tokens
     never pass through** unless explicitly opted in via `env` option. Prefer narrow
     app tools for privileged actions over handing the shell credentials.
+  - **Verified empirically 2026-12-10** (Flue 2.3.1, probe in `scripts/`):
+    - `local()` options are exactly `{ cwd?, env? }` (type-level); `cwd` is a
+      **default, not a boundary**. Vanilla `local()` does NOT confine the file
+      tools: traversal reads/writes, absolute paths outside the workspace, parent
+      listings, and `exec` escapes are all **allowed**.
+    - The env allowlist **is** real enforcement: the model's shell saw ~16
+      allowlisted vars (PATH, HOME, …); `GOROMBO_CONNECT_API_KEY` and a dummy
+      secret never reached it.
+    - `virtual` sandbox is host-isolated but ephemeral/emulated (no real
+      node/npm — cannot run repo toolchains). Network opt-in.
+    - **Mitigation shipped**: `src/shared/guarded-sandbox.ts` wraps the factory
+      and enforces workspace confinement at the sandbox fs layer (every
+      path-taking op resolves against the root; escapes are refused). `exec`
+      remains an honest OS-level gap — real bash containment is a container or
+      dedicated VM (the Gorombo droplet model). Covered by
+      `scripts/test-guarded-sandbox.ts` (9 tests, incl. a differential baseline
+      proving vanilla `local()` does not confine).
 - **Remote adapters**: E2B, Daytona, Modal, Cloudflare Sandbox/Computer (`flue add
   sandbox <provider>`). Adapters are thin; factory receives the agent instance id →
   per-conversation durable workspaces. Cancellation: `local()` really kills; most

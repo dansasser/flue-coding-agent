@@ -68,6 +68,38 @@ package.json manifest hash.
 - `scripts/test-plan-validation.ts` — task-graph rules (11 tests).
 - `scripts/test-check-discovery.ts` — check auto-discovery precedence + cache key (16 tests, stage 3).
 - `scripts/test-git-gate.ts` — git-discipline gate refusal paths via fake sandbox (9 tests, stage 3).
-- `npm run test:validation` runs all three (36 tests). Fixed 2026-12-10: the
+- `scripts/test-guarded-sandbox.ts` — workspace-confinement guard: escapes refused
+  (traversal/abs/parent/stat/exists/mkdir/rm), inside work, plus a differential
+  baseline proving vanilla `local()` does not confine (9 tests, 2026-12-10).
+  Platform-neutral: runs on Windows Node and Linux Node.
+- `npm run test:validation` runs all four (45 tests). Fixed 2026-12-10: the
   directory form (`node --test scripts/`) fails on Windows/Node 26 — the
   script now lists the files explicitly (cross-platform).
+
+## Security hardening — workspace-confinement guard (2026-12-10)
+
+Owner direction: no third-party sandbox adapter; keep `local()`; harden as much as
+possible while still pointing at files / handing files / doing repo work.
+
+- **Empirical probe (Flue 2.3.1):** vanilla `local()` has NO filesystem
+  confinement — traversal reads/writes, absolute paths outside the workspace,
+  parent listings, and exec escapes are all allowed (`cwd` is a default, not a
+  boundary). The env allowlist IS enforced: the model shell saw ~16 allowlisted
+  vars; `GOROMBO_CONNECT_API_KEY` and a dummy secret never reached it.
+- **Shipped:** `src/shared/guarded-sandbox.ts` — first-party wrapper enforcing
+  confinement at the sandbox fs layer (every path-taking op resolves against the
+  workspace root; escapes refused). Wired via
+  `guardSandboxFactory(local({ cwd: workspace }))`. `exec`/bash remains an
+  honest OS-level gap (real containment = container/dedicated droplet).
+- **Unit evidence:** `scripts/test-guarded-sandbox.ts` 9/9 (incl. differential
+  baseline). `npm run test:validation` 45/45. `tsc --noEmit` clean.
+- **Live evidence (`smoke-guard-2`):** full agent run through the real runtime.
+  The model's read of `C:\Windows\win.ini` was refused with the guard's exact
+  message ("Workspace confinement: readFile(...) resolves outside the
+  workspace ..."); the agent recorded the refusal as evidence, wrote
+  `summary.txt` inside the workspace, checks passed, `mark_task_complete`
+  accepted. Workspace artifacts independently re-verified.
+- **Platform neutrality:** guard uses Node's `path` module (`path.posix` on
+  Linux/WSL, `path.win32` on Windows); audit found zero OS-specific code in
+  `src/`/`scripts/`. Note: Flue requires Node ≥ 22.19.0; WSL's apt Node is
+  18.19.1, so a Linux live-run needs Node 22+ installed there.

@@ -40,7 +40,7 @@ Status: **first-pass draft** (2026-12-09).
 | Risk | Likelihood | Mitigation |
 |---|---|---|
 | **Harness-quality debt**: Flue gives primitives; coding-loop quality (prompt, tool descriptions, gates, reviewer) is ours to build and iterate (Ada's stated tradeoff) | high | Follow best-practices note's investment priority; steering loop on recurring failures |
-| `local()` sandbox misuse — agent touches host beyond workspace | medium | Scope `cwd` to a workspace dir; run in container/dedicated droplet for anything real; approval gates for destructive ops |
+| `local()` sandbox misuse — agent touches host beyond workspace | medium (reduced 2026-12-10) | File tools now **runtime-confined** to the workspace by `guarded-sandbox.ts` (escapes refused, 9 tests). Residual: `exec`/bash is unguarded by design — run in container/dedicated droplet for anything real; approval gates for destructive ops |
 | Prompt-cache cost from dynamic instructions / frequent tool-set churn | medium | Static instruction scaffold; gate tools on rare state; no timestamps in prompt |
 | At-least-once side effects (event hooks, interrupted tools) duplicating external effects | medium | Idempotency keys on `toolCallId`/step names; persistent-state guards |
 | Context rot on long sessions | medium | Flue compaction (tune keepRecentTokens); subagents for exploration; hand-off-brief resets for very long tasks |

@@ -66,8 +66,11 @@ can also report an honest blocker instead of looping.
 ### What exists
 
 - `src/agents/coding-agent.ts` — the agent: Gorombo Connect `qwen4-35b-a3b-512k`
-  custom provider, `local()` sandbox scoped to the workspace, sqlite sessions,
-  goal-loop enforcement via `useAgentFinish`, budget profiles (task/repo)
+  custom provider, `local()` sandbox scoped to the workspace and wrapped in a
+  first-party **workspace-confinement guard** (`src/shared/guarded-sandbox.ts` —
+  file tools cannot read/write outside the workspace; enforced at the sandbox fs
+  layer, not just by prompt), sqlite sessions, goal-loop enforcement via
+  `useAgentFinish`, budget profiles (task/repo)
 - `src/tools/` — `run_checks` (deterministic recheck with **auto-discovery** +
   per-workspace cache), `mark_task_complete` / `report_blocked` (completion
   gate + honest exit; the gate enforces git discipline on repo jobs),

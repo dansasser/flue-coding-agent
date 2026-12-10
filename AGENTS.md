@@ -12,8 +12,19 @@ checks) → correct → recheck again **until done with evidence**, bounded so i
 never loop eternally. Staged: individual tasks first, full repo jobs as the end
 state. Public repo: https://github.com/dansasser/flue-coding-agent
 
-## Current state (2026-12-10, stage 3 delivered)
+## Current state (2026-12-10, stage 3 delivered + confinement guard)
 
+- **Workspace-confinement guard (2026-12-10, owner-directed hardening)**: no
+  third-party adapter — `local()` stays, wrapped in first-party
+  `src/shared/guarded-sandbox.ts`. Empirical probe proved vanilla `local()` does
+  NOT confine (traversal/abs/parent/exec all allowed; env allowlist IS enforced).
+  The guard enforces workspace confinement at the sandbox fs layer (file tools);
+  `exec`/bash remains an honest OS-level gap (containment = container/droplet).
+  `scripts/test-guarded-sandbox.ts` 9/9 (incl. differential baseline),
+  `test:validation` 45/45, live smoke `smoke-guard-2` confirmed a real refusal
+  through the runtime. D4 amended (see `doc/decisions/d4-sandbox-strategy.md`).
+  Platform-neutral (Node `path`); Flue needs Node ≥ 22.19.0 — WSL's apt Node is
+  18, so a Linux live-run needs Node 22+ there.
 - **Stage 3 built + acceptance-tested**: check auto-discovery (pure module,
   16 unit tests, per-workspace cache keyed on the package.json manifest
   hash), repo-conventions brief (assembled from the repo's own artifacts,
